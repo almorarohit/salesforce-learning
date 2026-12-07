@@ -1,0 +1,630 @@
+<title>Revenue Cloud Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a sales ledger. Stats strip on top, tabbed work area below; quiz results print as a cash-register receipt. */
+:root {
+  --bg: #eef2ee;
+  --surface: #fbfcfa;
+  --paper: #fffef8;
+  --ink: #15211b;
+  --muted: #5b6b62;
+  --line: #d3dcd5;
+  --accent: #0b7a4b;
+  --accent-ink: #ffffff;
+  --amber: #b87500;
+  --bad: #b4231f;
+  --good: #0b7a4b;
+  --s-P: #2f6fb0; --s-I: #7a5bb5; --s-C: #0b7a4b; --s-Q: #b87500; --s-O: #b2465f; --s-A: #1f8a8a; --s-B: #6b7a2a;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1411; --surface: #141d19; --paper: #1a2420; --ink: #e4eee8; --muted: #93a59b; --line: #2a3832;
+  --accent: #3ccf8e; --accent-ink: #06150e; --amber: #f0b43c; --bad: #ff6b62; --good: #3ccf8e;
+  --s-P: #6aa8ea; --s-I: #b39af0; --s-C: #3ccf8e; --s-Q: #f0b43c; --s-O: #f0839c; --s-A: #4fd1d1; --s-B: #b9c95a;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1411; --surface: #141d19; --paper: #1a2420; --ink: #e4eee8; --muted: #93a59b; --line: #2a3832;
+  --accent: #3ccf8e; --accent-ink: #06150e; --amber: #f0b43c; --bad: #ff6b62; --good: #3ccf8e;
+  --s-P: #6aa8ea; --s-I: #b39af0; --s-C: #3ccf8e; --s-Q: #f0b43c; --s-O: #f0839c; --s-A: #4fd1d1; --s-B: #b9c95a;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5 }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 20px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: .01em }
+h1 { font-size: clamp(34px, 7vw, 54px); font-weight: 800; line-height: .95; text-transform: uppercase }
+h2 { font-size: 28px; font-weight: 800; text-transform: uppercase }
+h3 { font-size: 21px; font-weight: 600 }
+a { color: var(--accent) }
+.muted { color: var(--muted) }
+.label { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+button { font: inherit; cursor: pointer }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px }
+
+header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 60ch }
+.ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--surface); border-radius: 6px }
+.ledger > div { padding: 10px 14px; border-left: 1px dashed var(--line); min-width: 0 }
+.ledger > div:first-child { border-left: 0 }
+.ledger b { display: block; font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums }
+.ledger small { color: var(--muted); font-size: 12px }
+.lvl-bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden }
+.lvl-bar i { display: block; height: 100%; background: var(--accent) }
+
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 2px solid var(--ink) }
+nav.tabs button { background: none; border: 0; padding: 10px 14px; font-family: var(--display); font-size: 19px; font-weight: 600; text-transform: uppercase; color: var(--muted); border-bottom: 4px solid transparent; margin-bottom: -2px }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+
+.panel { display: grid; gap: 16px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 12px; min-width: 0 }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px }
+.btn { border: 2px solid var(--ink); background: var(--surface); color: var(--ink); padding: 8px 14px; border-radius: 4px; font-weight: 700 }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.btn.ghost { border-color: var(--line) }
+.btn:disabled { opacity: .45; cursor: not-allowed }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor }
+.sec-P { color: var(--s-P) } .sec-I { color: var(--s-I) } .sec-C { color: var(--s-C) } .sec-Q { color: var(--s-Q) } .sec-O { color: var(--s-O) } .sec-A { color: var(--s-A) } .sec-B { color: var(--s-B) }
+
+.quest-links { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none }
+.quest-links li { display: flex; gap: 10px; align-items: baseline }
+.quest-links li::before { content: "▸"; color: var(--accent) }
+.tip { border-left: 3px solid var(--amber); padding: 4px 0 4px 12px; color: var(--ink) }
+
+.bars { display: grid; gap: 10px }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 10px; align-items: center; font-size: 13px }
+.bar .track { grid-column: 1 / -1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden }
+.bar .track i { display: block; height: 100% }
+.bar .pct { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums }
+
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px }
+.tile { text-align: left; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--c, var(--line)); border-radius: 4px; padding: 8px 10px; display: grid; gap: 2px; min-height: 92px; color: var(--ink) }
+.tile .n { font-family: var(--display); font-size: 24px; font-weight: 800; line-height: 1 }
+.tile .t { font-size: 12px; line-height: 1.3; color: var(--muted) }
+.tile.done { background: var(--paper) }
+.tile.done .n::after { content: " ✓"; color: var(--good) }
+.tile.today { outline: 3px solid var(--amber); outline-offset: 1px }
+.tile.boss .n::before { content: "⚔ "; font-size: 18px }
+
+.flash { perspective: 1000px; cursor: pointer; min-height: 220px }
+.flash-inner { position: relative; min-height: 220px; transition: transform .45s; transform-style: preserve-3d }
+.flash.flipped .flash-inner { transform: rotateY(180deg) }
+.face { position: absolute; inset: 0; backface-visibility: hidden; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); padding: 22px; display: grid; place-content: center; text-align: center; gap: 10px }
+.face.back { transform: rotateY(180deg) }
+.face .term { font-family: var(--display); font-size: clamp(26px, 5vw, 38px); font-weight: 800; line-height: 1.05 }
+.face .def { font-size: 17px; max-width: 52ch }
+
+.q-text { font-size: 18px; font-weight: 700 }
+.opts { display: grid; gap: 8px }
+.opt { text-align: left; border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 10px 12px; display: flex; gap: 10px }
+.opt .k { font-family: var(--mono); font-weight: 600; color: var(--muted) }
+.opt:hover:not(:disabled) { border-color: var(--ink) }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--paper)) }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--paper)) }
+.why { border-top: 1px dashed var(--line); padding-top: 10px }
+.timer { font-family: var(--mono); font-size: 20px; font-variant-numeric: tabular-nums }
+.timer.low { color: var(--bad) }
+
+.receipt { background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 13px; max-width: 420px; width: 100%; margin: 0 auto; padding: 22px 20px 26px; border: 1px solid var(--line);
+  -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; display: grid; gap: 6px }
+.receipt .ctr { text-align: center }
+.receipt .hr { border-top: 1px dashed var(--muted); margin: 6px 0 }
+.receipt .ln { display: flex; justify-content: space-between; gap: 10px }
+.receipt .ln span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.receipt .big { font-size: 22px; font-weight: 600 }
+.stamp { justify-self: center; font-family: var(--display); font-size: 30px; font-weight: 800; padding: 2px 14px; border: 3px solid currentColor; transform: rotate(-6deg); text-transform: uppercase }
+
+.match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px }
+.match .col { display: grid; gap: 8px; align-content: start }
+.mi { text-align: left; border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 9px 11px; font-size: 14px }
+.mi.term { font-weight: 700 }
+.mi.sel { border-color: var(--amber) }
+.mi.ok { border-color: var(--good); opacity: .45 }
+.mi.shake { animation: shake .3s }
+@keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+
+.sync { font-family: var(--mono); font-size: 11px; color: var(--muted) }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 4px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none }
+.toast.on { opacity: 1 }
+
+@media (max-width: 720px) {
+  .grid2, .match { grid-template-columns: minmax(0, 1fr) }
+  .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ledger > div:nth-child(3) { border-left: 0 }
+  .ledger > div:nth-child(n+3) { border-top: 1px dashed var(--line) }
+}
+@media (prefers-reduced-motion: reduce) { .flash-inner { transition: none } .mi.shake { animation: none } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Agentforce Revenue Management Consultant · 30-day run</div>
+      <h1>Revenue Cloud Quest</h1>
+      <p class="sub">One quest a day, a boss battle each Sunday, exam on Fri 20 Nov. Every right answer books revenue.</p>
+    </div>
+    <span class="sync" id="sync">Saving: this browser only</span>
+  </header>
+
+  <section class="ledger" aria-label="Your stats">
+    <div><span class="label">ARR booked</span><b id="xp">$0</b><small id="lvl">Trailhead Rookie</small><div class="lvl-bar"><i id="lvlbar" style="width:0"></i></div></div>
+    <div><span class="label">Today</span><b id="dayn">Day 1</b><small>of 30</small></div>
+    <div><span class="label">Exam in</span><b id="left">29 d</b><small>Fri 20 Nov 2026</small></div>
+    <div><span class="label">Quests done</span><b id="done">0/30</b><small id="streak">Streak: 0</small></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-today" aria-selected="true" data-tab="today">Today</button>
+    <button role="tab" id="t-map" aria-selected="false" data-tab="map">Map</button>
+    <button role="tab" id="t-flash" aria-selected="false" data-tab="flash">Flashcards</button>
+    <button role="tab" id="t-quiz" aria-selected="false" data-tab="quiz">Quiz</button>
+    <button role="tab" id="t-match" aria-selected="false" data-tab="match">Match</button>
+  </nav>
+
+  <section class="panel" id="p-today"></section>
+  <section class="panel" id="p-map" hidden></section>
+  <section class="panel" id="p-flash" hidden></section>
+  <section class="panel" id="p-quiz" hidden></section>
+  <section class="panel" id="p-match" hidden></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const START = new Date(2026, 9, 22); // Day 1 = Thu 22 Oct 2026
+const EXAM = new Date(2026, 10, 20);
+const TH = "https://trailhead.salesforce.com/content/learn/modules/";
+const TR = "?trail_id=prepare-for-your-salesforce-revenue-cloud-consultant-exam";
+const HELP = "https://help.salesforce.com/s/articleView?id=";
+
+const SECTIONS = {
+  P: { name: "Platform Concepts", w: 18 },
+  I: { name: "Implementation Readiness", w: 14 },
+  C: { name: "Catalog Management", w: 16 },
+  Q: { name: "Configure, Price, Quote", w: 18 },
+  O: { name: "Contracts and Orders", w: 11 },
+  A: { name: "Asset Management", w: 16 },
+  B: { name: "Invoice Management", w: 7 },
+};
+
+const m = (slug, label) => [label, TH + slug + TR];
+const DAYS = [
+  { s: "P", t: "Meet Revenue Cloud", links: [["Intro video + module", TH + "revenue-lifecycle-management-foundations" + TR]], tip: "Goal for today: say the product-to-cash chain out loud, in order. Catalog, configure, price, quote, contract, order, asset, invoice." },
+  { s: "P", t: "Design + licenses", links: [m("revenue-cloud-design", "Revenue Management Design"), ["Licenses: features by license", HELP + "ind.revenue_licenses_areas_and_features.htm&type=5"], ["Billable usage types", HELP + "ind.revenue_lifecycle_management_usage_types.htm&type=5"]], tip: "Skim the license article. Remember the idea, not the table: features come from licenses, and users get them through permission set licenses plus permission sets." },
+  { s: "P", t: "Context Service + Omnistudio", links: [m("context-service-basics", "Context Service Basics"), m("omnistudio-basics", "Omnistudio Basics")], tip: "Context Service is the one shape of data that pricing, configurator and rules all read. Learn the four Omnistudio tools by job: OmniScript guides, FlexCard shows, Data Mapper moves data, Integration Procedure runs server steps." },
+  { s: "P", t: "Business Rules Engine", links: [m("business-rules-engine", "Business Rules Engine")], tip: "Pricing procedures are expression sets. If you get BRE, you get half of pricing.", boss: "Mini-boss: Platform quiz" },
+  { s: "I", t: "Implementation ready", links: [["Get ready for your implementation", HELP + "ind.setup_revenue_cloud.htm&type=5"], m("salesforce-adoption-strategies", "Salesforce Adoption Strategies"), m("user-acceptance-testing-video", "User Acceptance Testing")], tip: "Exam questions here are common sense in consultant clothing. Licenses and toggles come first, then business users sign off in UAT." },
+  { s: "C", t: "Catalog basics + get your org", links: [m("product-catalog-management-quick-look", "Catalog: Quick Look"), m("product-catalog-management-with-revenue-cloud", "Catalog module, units 1–2"), ["Free Revenue Cloud org signup", "https://trailhead.salesforce.com/promo/orgs/revenue-cloud-product-catalog-management"]], tip: "Sign up for the special org today. Then run sf org login web -a rlm so Claude can check your work." },
+  { s: "C", t: "Classifications, attributes, bundles", links: [m("product-catalog-management-with-revenue-cloud", "Catalog module, remaining units")], tip: "The trio to own: product classification (a template of attributes), product selling model (one-time, evergreen, term-defined), bundle (components and groups)." },
+  { s: "C", t: "Catalog docs + API skim", links: [["Build your product catalog", HELP + "ind.product_catalog_introduction.htm&type=5"], ["Catalog business APIs", "https://developer.salesforce.com/docs/atlas.en-us.revenue_lifecycle_management_dev_guide.meta/revenue_lifecycle_management_dev_guide/product_catalog_management_api_resources.htm"]], tip: "Skim the API page only to know which APIs exist. You won't write code on the exam." },
+  { s: "Q", t: "Product configurator", links: [m("product-configuration-with-revenue-cloud", "Product Configuration")], tip: "Configurator answers 'is this combination valid?'. Pricing answers 'what does it cost?'. Keep them apart in your head." },
+  { s: "Q", t: "Pricing, part 1", links: [m("salesforce-pricing-quick-look", "Pricing: Quick Look"), m("price-management-with-revenue-cloud", "Price Management, first half")], tip: "Picture a pricing procedure as an assembly line of pricing elements. The price waterfall is its receipt." },
+  { s: "Q", t: "Pricing, part 2", links: [m("price-management-with-revenue-cloud", "Price Management, second half")], tip: "Volume tiers live in price adjustment schedules. Attribute-based adjustments change the price by attribute value.", boss: "Boss Battle 1: sections 1–3" },
+  { s: "Q", t: "Advanced pricing", links: [m("advanced-price-management-with-revenue-cloud", "Advanced Price Management")], tip: "Derived: priced as a % of another product. Contract: a negotiated price that wins. Subscription: price per term unit." },
+  { s: "Q", t: "Quotes and orders", links: [m("efficient-sales-with-revenue-cloud", "Efficient Sales")], tip: "Follow one deal from quote to order. Note where the rep clicks and which objects get created." },
+  { s: "Q", t: "Usage-based selling", links: [m("usage-management-foundations", "Usage Management Foundations")], tip: "Usage = sell by consumption (API calls, GB). Rate cards turn usage into money." },
+  { s: "O", t: "Contracts", links: [m("salesforce-contracts-foundations", "Contracts Foundations"), m("deep-dive-into-salesforce-contracts", "Deep Dive into Contracts")], tip: "Contracts = documents with approved clause language, generated from templates, tracked through a lifecycle." },
+  { s: "O", t: "AI contracts + order orchestration", links: [m("generative-ai-for-salesforce-contracts", "Generative AI for Contracts"), m("dynamic-revenue-orchestrator-foundations", "Dynamic Revenue Orchestrator Foundations")], tip: "Dynamic Revenue Orchestrator turns what was sold into what must be done: decompose, then orchestrate." },
+  { s: "O", t: "Simple orchestration", links: [m("simple-order-orchestration-with-revenue-cloud", "Simple Order Orchestration")], tip: "Learn the step types and how dependencies order them." },
+  { s: "O", t: "Decomposition, part 1", links: [m("complex-order-decomposition-and-orchestration-with-revenue-cloud", "Complex Decomposition, first half")], tip: "Commercial product in, technical products out.", boss: "Boss Battle 2: Configure, Price, Quote" },
+  { s: "O", t: "Decomposition, part 2", links: [m("complex-order-decomposition-and-orchestration-with-revenue-cloud", "Complex Decomposition, second half")], tip: "Jeopardy = the system warns you a fulfillment step is running late." },
+  { s: "A", t: "Assets, part 1", links: [m("asset-lifecycle-management-with-revenue-cloud", "Asset Lifecycle, first half")], tip: "Assets are 16% of the exam, as much as the whole catalog. Take this one slowly." },
+  { s: "A", t: "Amend, renew, cancel", links: [m("asset-lifecycle-management-with-revenue-cloud", "Asset Lifecycle, second half"), ["Manage asset lifecycle", HELP + "ind.qocal_asset_lifecycle.htm&type=5"]], tip: "For each action, know what happens to the asset state periods and which asset action gets recorded." },
+  { s: "B", t: "Billing and invoices", links: [m("billing-basics-in-revenue-cloud", "Billing Basics"), ["Manage billing", HELP + "ind.billing.htm&type=5"]], tip: "Order → billing schedule → invoice. Billing policy and billing treatment decide when and how much." },
+  { s: "P", t: "Data model day", links: [], tip: "Draw the object map from memory: Product → PSM option → Pricebook entry → Quote line → Order item → Asset → Billing schedule → Invoice line. Then check it with Claude." },
+  { s: "P", t: "Mock exam 1", links: [], tip: "60 questions, 105 minutes. Ask Claude for a full mock, or run the 15-question boss battle 4 times.", mock: true },
+  { s: "P", t: "Fix weak areas", links: [], tip: "Look at your section bars. Redo the lowest one's module units and quiz.", boss: "Boss Battle 3: sections 5–7" },
+  { s: "P", t: "Mock exam 2", links: [], tip: "Under 75%? Move your exam booking by a few days. No shame in that.", mock: true },
+  { s: "P", t: "Weak areas + flash blitz", links: [], tip: "Flashcards on every section, then quiz your two weakest." },
+  { s: "P", t: "Mock exam 3", links: [], tip: "Target: 80% or more.", mock: true },
+  { s: "P", t: "Light review", links: [], tip: "Cheat sheets only. No new topics. Sleep early." },
+  { s: "P", t: "EXAM DAY", links: [], tip: "Read each question twice. Flag and move on: 105 minutes is 1 min 45 s per question. You've got this." },
+];
+
+// Practice questions written for this hub from the official exam outline; not real exam questions.
+const QS = [
+  ["P","Pricing, the product configurator and rules all need sales transaction data in one shape, whether the record is a quote or an order. Which feature provides that?",["Context Service (context definitions)","Omnistudio Data Mapper","Platform Events","Data Cloud segments"],0,"Context Service maps objects and fields into a context definition, so downstream engines read one consistent structure."],
+  ["P","Revenue Cloud pricing procedures are built as which Business Rules Engine component?",["Decision table","Expression set","Flow orchestration","Validation rule"],1,"A pricing procedure is an expression set with a pricing usage type, built in Expression Set Builder."],
+  ["P","A rules designer needs a lookup table that returns an output, such as a discount, from input columns like region and tier. Which BRE component fits?",["Expression set","Decision matrix","Context definition","OmniScript"],1,"Decision matrices are lookup tables of input and output rows that expression sets can call."],
+  ["P","Which Omnistudio tool gives users a guided, step-by-step screen flow?",["FlexCard","Data Mapper","OmniScript","Integration Procedure"],2,"OmniScripts guide users through steps. FlexCards display information, Data Mappers read and write data, and Integration Procedures run server-side steps."],
+  ["P","Users can open the app, but they get access errors on catalog features. What is the most likely cause?",["Missing page layout assignment","Missing permission set license and permission set","Sharing rules too strict","Role hierarchy not set"],1,"Revenue Cloud features need the right permission set license plus the matching permission set on each user."],
+  ["P","An admin needs to add custom fields to the standard sales transaction context definition. What is the right approach?",["Edit the standard definition directly","Extend or clone the standard definition and map the new fields","Write an Apex trigger on Quote","Create a new custom object"],1,"Standard context definitions are not edited directly. You extend or clone them, then add nodes, attributes and mappings."],
+  ["P","How is Revenue Cloud (Agentforce Revenue Management) delivered, compared with legacy Salesforce CPQ?",["As a managed package like CPQ","Natively on the core platform","Only through MuleSoft","As a separate Heroku app"],1,"It runs on core with standard objects. Legacy CPQ was the SBQQ managed package."],
+  ["P","A sales VP wants a dashboard of quote value by status, using native tools. What should the consultant use?",["Reports and dashboards on a Quote report type","An OmniScript","A pricing procedure","A Data Mapper"],0,"The exam expects native reporting for KPIs and dashboards."],
+  ["I","What should happen before you configure any Revenue Cloud feature in an org?",["Build pricing procedures","Confirm licenses, assign permission set licenses, and turn on required feature settings","Load invoices","Write UAT scripts"],1,"Readiness starts with licenses, permissions and the feature toggles in Setup."],
+  ["I","What is the main purpose of user acceptance testing (UAT)?",["Developers run unit tests","Business users confirm the solution meets their requirements before go-live","Measure page load speed","Migrate data"],1,"UAT is the business validating the build against real scenarios."],
+  ["I","Which item does NOT belong in a scope of work?",["In-scope processes","Assumptions","Out-of-scope items","Each user's password"],3,"A scope of work lists deliverables, scope, assumptions and exclusions. Passwords never go in documents."],
+  ["I","Six months after go-live, reps still build quotes in spreadsheets. Which adoption tactic helps most?",["Remove all training","An executive sponsor plus training and usage metrics","Turn off quoting","Add more required fields"],1,"Sponsor, training and measurement drive adoption."],
+  ["I","Who should sign off on the pricing rules built in a Revenue Cloud project?",["The developer who built them","The business owner of pricing, such as finance or a pricing manager","The system admin only","Nobody, they come from a template"],1,"Business stakeholders own business rules. Assign roles and responsibilities clearly."],
+  ["C","Which record sits at the top of the hierarchy that holds categories of products?",["Catalog","Price book","Product classification","Product selling model"],0,"A catalog contains categories and subcategories, and products are assigned to categories."],
+  ["C","Reps want to browse products as Laptops → Gaming → 17-inch. What should you build?",["Product classifications","Categories and subcategories in a catalog","Price books per size","Bundles"],1,"Categories organize products for browsing inside a catalog."],
+  ["C","Fifty laptop products all need the attributes Color, RAM and Storage. What is the most efficient setup?",["Add the attributes to each product one by one","Create a product classification with those attributes and base the products on it","Create 50 bundles","Use a decision matrix"],1,"A classification is a reusable attribute template. Products based on it inherit its attributes."],
+  ["C","A subscription renews automatically with no end date. Which product selling model type fits?",["One-time","Term-defined","Evergreen","Usage"],2,"Evergreen runs until cancelled. Term-defined has a fixed term, such as 12 months. One-time is a single purchase."],
+  ["C","How do you make a product selling model available for a specific product?",["Add it to the product's category","Create a product selling model option linking the product and the selling model","Set it on the price book","Add it to a context definition"],1,"The product selling model option record connects a product to the selling models it can be sold with. Price book entries then carry the selling model."],
+  ["C","A bundle should be sold exactly as defined, with no changes by the rep. What do you set?",["Configure During Sale = Not Allowed","Add a validation rule","Make every component optional","Remove the price book entry"],0,"Configure During Sale controls whether the bundle can be reconfigured during the sale."],
+  ["C","Inside a bundle, the customer must pick exactly one of three warranty options. What models this?",["A product component group with min 1 and max 1","Three separate bundles","A decision table","An attribute category"],0,"Component groups organize bundle components and enforce minimum and maximum selections."],
+  ["C","An admin wants attributes shown in logical sections such as Hardware Specs and Service Options. What should they use?",["Attribute categories","Catalogs","Price adjustment schedules","Context tags"],0,"Attribute categories group related attribute definitions."],
+  ["Q","What runs a sequence of pricing elements to calculate a line's net price?",["A pricing procedure","An approval process","A flow trigger","An OmniScript"],0,"Pricing procedures chain elements such as list price, volume tiers, attribute adjustments and discounts."],
+  ["Q","Pricing should be $100 per unit for 1–10 units and $90 for 11–50. What do you configure?",["A price adjustment schedule with volume tiers","Two products","A validation rule","Derived pricing"],0,"Volume-based tiers live in price adjustment schedules (with tiers) used by the pricing procedure."],
+  ["Q","Choosing 32 GB of RAM should add $50 to a laptop's price. Which pricing approach fits?",["Derived pricing","Attribute-based pricing","Contract pricing","Bundle-based adjustment"],1,"Attribute-based adjustments change the price based on the selected attribute values."],
+  ["Q","A support product should cost 20% of the software it covers. Which pricing approach fits?",["Attribute-based pricing","Volume tiers","Derived pricing","Manual discount"],2,"Derived pricing calculates one product's price from another product's price."],
+  ["Q","A rep asks how the list price became the net price, step by step. What shows this?",["Price waterfall","Field history","Debug log","Approval history"],0,"The price waterfall shows each pricing element's effect on the price."],
+  ["Q","A customer negotiated a fixed price for two years. Which feature applies that price on future quotes?",["Contract pricing","Attribute-based pricing","A new price book per customer","A decision matrix"],0,"Contract pricing (contract item prices) applies negotiated prices for that customer."],
+  ["Q","A GPU option should require a 750 W power supply in the same configuration. Where is this enforced?",["Product configurator rules","Pricing procedure","Price waterfall","Billing policy"],0,"The configurator validates combinations: requires, excludes and similar rules."],
+  ["Q","A three-year deal has different quantities and prices in each year. What is this called?",["Ramp deal","Evergreen subscription","Usage bundle","Co-termed renewal"],0,"Ramp deals split a quote into segments with their own quantity and price."],
+  ["Q","A product is billed per API call using a rate card. Which capability models this?",["Usage management (usage resources and rate cards)","Attribute-based pricing","One-time selling model","Asset state periods"],0,"Usage management defines what is measured and how usage is rated into charges."],
+  ["Q","Which pricing procedure sets the prices shown while reps browse the catalog, before items reach the cart?",["Pricing discovery procedure","Default approval process","Rating procedure","Decomposition rule"],0,"Salesforce Pricing setup has a default pricing discovery procedure for browsing and a default pricing procedure for transaction lines."],
+  ["O","Legal wants contracts built from templates using pre-approved language. What should you use?",["Document generation templates with a clause library","Email templates","Price books","OmniScript only"],0,"Templates pull approved clauses from the clause library to generate contract documents."],
+  ["O","One commercial order line needs to become several technical lines for fulfillment. What does this?",["Dynamic Revenue Orchestrator decomposition","Pricing procedure","Asset amend","Invoice run"],0,"Dynamic Revenue Orchestrator decomposes commercial products into fulfillment lines."],
+  ["O","Fulfillment work must run in a set order with dependencies, some manual and some automatic. What defines this?",["An orchestration plan with fulfillment steps","A price waterfall","A product classification","A billing treatment"],0,"Orchestration plans sequence fulfillment steps and their dependencies."],
+  ["O","Operations wants a warning when a fulfillment step is running late. Which concept is this?",["Jeopardy management","Co-terming","Ramp","Derived pricing"],0,"Jeopardy flags steps that are at risk of missing their due dates."],
+  ["O","What is a typical generative AI use in Salesforce Contracts?",["Summarize contracts and extract key terms","Calculate volume tiers","Generate invoices","Decompose orders"],0,"Generative AI helps review contracts, for example by summarizing them and pulling out terms."],
+  ["A","When are assets typically created in the product-to-cash flow?",["When the quote is created","When the order is activated","When the opportunity is created","When the invoice is paid"],1,"Activating the order creates or updates assets for what the customer now owns."],
+  ["A","Which object tracks an asset's quantity and amount over specific date ranges?",["Asset state period","Asset relationship","Billing schedule","Price book entry"],0,"Asset state periods record what the customer has during each time window."],
+  ["A","Which object records each change to an asset, such as an initial sale, amendment, renewal or cancellation?",["Asset action (with asset action source)","Case","Order item history","Invoice line"],0,"Asset actions log the change, and asset action sources link it back to the transaction line."],
+  ["A","Mid-term, a customer adds 10 seats to an existing subscription. Which lifecycle action is this?",["Renew","Amend","Cancel","Swap"],1,"An amendment changes quantity or terms of existing assets during the term."],
+  ["A","A customer wants to end their subscription early. Which action applies?",["Amend","Cancel","Renew","Ramp"],1,"Cancel ends the asset from a chosen date, and the asset state periods reflect it."],
+  ["A","A new purchase should end on the same date as the customer's existing assets. What is this called?",["Co-terming","Ramping","Decomposing","Deriving"],0,"Co-terming aligns end dates so renewals happen together."],
+  ["B","Which record defines when and how much to bill for an order product over time?",["Billing schedule","Invoice","Payment","Price book"],0,"Billing schedules are created from order items and drive invoice generation."],
+  ["B","Which records decide whether a product is billed in advance or in arrears, and how charges are split?",["Billing policy and billing treatment","Context definition","Catalog and category","Asset action"],0,"A billing policy picks the billing treatment, and treatment items define how and when amounts are billed."],
+  ["B","Finance wants invoices created automatically every month for all accounts. What should you use?",["A scheduled invoice batch run","Manual invoices per account","An OmniScript","A pricing procedure"],0,"Invoice batch runs (the invoice scheduler) generate invoices in bulk on a schedule."],
+  ["B","A posted invoice overcharged the customer. How is it corrected?",["Edit the posted invoice","Issue a credit memo","Delete the order","Change the price book"],1,"Posted invoices aren't edited. Credit memos reduce the amount owed."],
+];
+
+const CARDS = [
+  ["P","Context Service","Maps objects and fields into a context definition, so pricing, configurator and rules read one standard data shape."],
+  ["P","Context definition","The blueprint of nodes and attributes used by Context Service. Standard ones are extended or cloned, never edited."],
+  ["P","Business Rules Engine (BRE)","Rule tools: expression sets, decision matrices and decision tables."],
+  ["P","Expression set","A sequence of steps (conditions, calculations, calls) that BRE runs. Pricing procedures are expression sets."],
+  ["P","Decision matrix","A lookup table: inputs in, output out. Example: region + tier → discount %."],
+  ["P","OmniScript","Omnistudio guided, step-by-step user flow."],
+  ["P","FlexCard","Omnistudio card showing contextual information and actions."],
+  ["P","Data Mapper","Omnistudio tool that reads, transforms and writes Salesforce data (formerly DataRaptor)."],
+  ["P","Integration Procedure","Omnistudio server-side process that chains data actions and callouts."],
+  ["P","Permission set license","Grants the right to use a licensed feature. Assign it together with the matching permission set."],
+  ["I","UAT","User acceptance testing: business users validate the build before go-live."],
+  ["I","Scope of work","Defines in-scope processes, deliverables, assumptions and what is out of scope."],
+  ["C","Catalog","Top-level container of categories, used to organize products for browsing (types include Sales and Service)."],
+  ["C","Category","A folder inside a catalog. Can have subcategories. Products are assigned to categories."],
+  ["C","Product classification","A reusable template of attributes. Products based on it inherit those attributes."],
+  ["C","Attribute definition","A characteristic such as Color or RAM, with a data type and optional picklist values."],
+  ["C","Attribute category","Groups related attributes into sections."],
+  ["C","Product selling model","How a product is sold: One-Time, Evergreen (no end date) or Term-Defined (fixed term)."],
+  ["C","Product selling model option","Links a product to a selling model it can be sold with."],
+  ["C","Bundle","A product made of components (product related components), optionally organized in component groups."],
+  ["C","Product component group","A group of bundle components with min/max selection rules."],
+  ["C","Configure During Sale","Bundle setting: Allowed = rep can reconfigure; Not Allowed = sold as defined."],
+  ["Q","Product configurator","Validates product configurations: requires, excludes, attribute rules."],
+  ["Q","Pricing procedure","An ordered chain of pricing elements that calculates net price."],
+  ["Q","Pricing discovery procedure","The default procedure that prices products while browsing the catalog."],
+  ["Q","Price waterfall","Step-by-step view of how each pricing element changed the price."],
+  ["Q","Price adjustment schedule","Holds tiers, such as volume tiers, used for discounts and adjustments."],
+  ["Q","Attribute-based pricing","Price changes based on selected attribute values."],
+  ["Q","Derived pricing","A product's price calculated from another product's price, such as support at 20% of license."],
+  ["Q","Contract pricing","A negotiated customer price applied on future transactions."],
+  ["Q","Ramp deal","A multi-segment quote where each period has its own quantity and price."],
+  ["Q","Usage management","Sell by consumption. Usage resources say what is measured; rate cards turn usage into charges."],
+  ["O","Clause library","Reusable, pre-approved contract language used in document templates."],
+  ["O","Dynamic Revenue Orchestrator (DRO)","Decomposes commercial orders into fulfillment lines and runs orchestration plans."],
+  ["O","Decomposition","Turning a commercial (sold) product into technical (fulfillment) products."],
+  ["O","Orchestration plan","An ordered set of fulfillment steps with dependencies."],
+  ["O","Jeopardy","A warning that a fulfillment step is at risk of running late."],
+  ["A","Asset state period","An asset's quantity and amount during a date range."],
+  ["A","Asset action","A record of a change to an asset: initial sale, amend, renew, cancel."],
+  ["A","Amend","Change quantity or terms of existing assets mid-term."],
+  ["A","Renew","Extend assets for another term."],
+  ["A","Cancel","End assets from a chosen date."],
+  ["A","Co-terming","Aligning end dates of new purchases with existing assets."],
+  ["B","Billing schedule","Created from order items. Says when and how much to bill."],
+  ["B","Billing policy / billing treatment","Rules for billing: in advance or in arrears, and how charges are split."],
+  ["B","Invoice batch run","A scheduled job that generates invoices in bulk."],
+  ["B","Credit memo","Reduces what a customer owes. Used to correct posted invoices."],
+];
+
+const LEVELS = [[0,"Trailhead Rookie"],[300,"Product Admin"],[800,"Pricing Pro"],[1500,"Deal Desk Lead"],[2500,"Solution Consultant"],[4000,"Certified-Ready"]];
+
+// ---------- state ----------
+const LS_KEY = "rcq-state-v1";
+let state = { xp: 0, done: {}, activity: [], log: [], missed: {}, sec: {} };
+let db = null, docRef = null, saving = false, pendingSave = false;
+
+function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "null") } catch { return null } }
+function lsSet(s) { try { localStorage.setItem(LS_KEY, JSON.stringify(s)) } catch {} }
+function merge(s) { if (s && typeof s === "object") state = Object.assign({ xp: 0, done: {}, activity: [], log: [], missed: {}, sec: {} }, s) }
+
+async function save() {
+  state.log = state.log.slice(-200);
+  state.activity = state.activity.slice(-60);
+  lsSet(state);
+  if (!docRef) return;
+  if (saving) { pendingSave = true; return }
+  saving = true;
+  try { await docRef.set(JSON.parse(JSON.stringify(state))); setSync("Saved") }
+  catch (e) { setSync(e && e.code === "invalid_argument" ? "Read-only: progress kept in this browser" : "Couldn't save just now; will retry on your next answer") }
+  saving = false;
+  if (pendingSave) { pendingSave = false; save() }
+}
+function setSync(t) { document.getElementById("sync").textContent = t }
+
+function todayKey() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") }
+function touch() { const k = todayKey(); if (!state.activity.includes(k)) state.activity.push(k) }
+function addXP(n, msg) { state.xp += n; touch(); if (msg) toast(msg); renderLedger() }
+
+function dayIndex() { const ms = new Date().setHours(0,0,0,0) - START.getTime(); return Math.min(30, Math.max(1, Math.floor(ms / 864e5) + 1)) }
+function streak() {
+  const set = new Set(state.activity); let n = 0; const d = new Date();
+  if (!set.has(todayKey())) d.setDate(d.getDate() - 1);
+  while (true) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (!set.has(k)) break; n++; d.setDate(d.getDate() - 1) }
+  return n;
+}
+function money(xp) { const v = xp * 1000; return v >= 1e6 ? "$" + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + "M" : "$" + Math.round(v / 1000) + "K" }
+
+// ---------- ui helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v) }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+function chip(s) { return el("span", { class: "chip sec-" + s }, SECTIONS[s].name) }
+let toastT; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 1600) }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+
+function renderLedger() {
+  $("#xp").textContent = money(state.xp);
+  let cur = LEVELS[0], next = null;
+  for (let i = 0; i < LEVELS.length; i++) if (state.xp >= LEVELS[i][0]) { cur = LEVELS[i]; next = LEVELS[i + 1] || null }
+  $("#lvl").textContent = cur[1] + (next ? " · next: " + next[1] : "");
+  $("#lvlbar").style.width = next ? Math.round(100 * (state.xp - cur[0]) / (next[0] - cur[0])) + "%" : "100%";
+  const d = dayIndex();
+  $("#dayn").textContent = "Day " + d;
+  const left = Math.max(0, Math.round((EXAM - new Date().setHours(0,0,0,0)) / 864e5));
+  $("#left").textContent = left === 0 ? "Today" : left + " d";
+  $("#done").textContent = Object.keys(state.done).length + "/30";
+  $("#streak").textContent = "Streak: " + streak() + " day" + (streak() === 1 ? "" : "s");
+}
+
+// ---------- tabs ----------
+let current = "today";
+function show(tab) {
+  current = tab;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"));
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== "p-" + tab);
+  ({ today: renderToday, map: renderMap, flash: renderFlash, quiz: renderQuizHome, match: renderMatch })[tab]();
+  try { localStorage.setItem("rcq-tab", tab) } catch {}
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+
+// ---------- today ----------
+let viewDay = null;
+function renderToday() {
+  const n = viewDay || dayIndex(); const D = DAYS[n - 1]; const p = $("#p-today"); p.replaceChildren();
+  const isDone = !!state.done[n];
+  const quest = el("div", { class: "card" },
+    el("div", { class: "row" }, el("span", { class: "label" }, "Day " + n + " quest" + (viewDay && viewDay !== dayIndex() ? " (viewing)" : "")), chip(D.s)),
+    el("h2", {}, D.t),
+    D.links.length ? el("ul", { class: "quest-links" }, D.links.map(([l, u]) => el("li", {}, el("a", { href: u, target: "_blank", rel: "noopener" }, l)))) : null,
+    el("p", { class: "tip" }, D.tip),
+    D.boss ? el("div", { class: "row" }, el("button", { class: "btn", onclick: () => { show("quiz"); startBoss() } }, "⚔ " + D.boss)) : null,
+    D.mock ? el("div", { class: "row" }, el("button", { class: "btn", onclick: () => { show("quiz"); startBoss() } }, "Start a 15-question timed round")) : null,
+    el("div", { class: "row" },
+      el("button", { class: "btn " + (isDone ? "ghost" : "primary"), onclick: () => {
+        if (state.done[n]) { delete state.done[n]; state.xp = Math.max(0, state.xp - 100); toast("Quest unmarked") }
+        else { state.done[n] = todayKey(); addXP(100, "Quest done: +$100K ARR") }
+        save(); renderLedger(); renderToday();
+      } }, isDone ? "Done ✓ (undo)" : "Mark quest done +$100K"),
+      el("button", { class: "btn ghost", onclick: () => { show("flash") } }, "10-min flashcards"),
+      viewDay && viewDay !== dayIndex() ? el("button", { class: "btn ghost", onclick: () => { viewDay = null; renderToday() } }, "Back to today") : null)
+  );
+  const bars = el("div", { class: "bars" }, Object.entries(SECTIONS).map(([k, S]) => {
+    const r = state.sec[k] || { c: 0, t: 0 }; const pct = r.t ? Math.round(100 * r.c / r.t) : null;
+    return el("div", { class: "bar" },
+      el("span", {}, S.name, el("span", { class: "muted" }, " · " + S.w + "% of exam")),
+      el("span", { class: "pct" }, pct == null ? "—" : pct + "%"),
+      el("div", { class: "track" }, el("i", { style: "width:" + (pct || 0) + "%;background:" + (pct == null ? "transparent" : pct >= 75 ? "var(--good)" : pct >= 63 ? "var(--amber)" : "var(--bad)") })));
+  }));
+  const side = el("div", { class: "card" },
+    el("h3", {}, "Section scoreboard"),
+    el("p", { class: "muted", style: "margin:0;font-size:13px" }, "Your quiz accuracy per exam section. Pass mark is 63%. Aim for 75% or more everywhere."),
+    bars);
+  p.append(el("div", { class: "grid2" }, quest, side));
+
+  const how = el("div", { class: "card" },
+    el("h3", {}, "How each day works"),
+    el("div", { class: "row", style: "align-items:flex-start;gap:24px" },
+      el("div", { style: "flex:1 1 200px;min-width:0" }, el("div", { class: "label" }, "1 · Quest, 45–60 min"), el("p", { style: "margin:4px 0 0" }, "Do the Trailhead modules above. Skim the text, do the hands-on challenge.")),
+      el("div", { style: "flex:1 1 200px;min-width:0" }, el("div", { class: "label" }, "2 · Play, 10 min"), el("p", { style: "margin:4px 0 0" }, "Flashcards, a quiz, or a match round on today's section.")),
+      el("div", { style: "flex:1 1 200px;min-width:0" }, el("div", { class: "label" }, "3 · Ask Claude"), el("p", { style: "margin:4px 0 0" }, "Ask \"explain X like I'm 5\" or \"check my org for Day " + n + "\" in your Claude Code session."))));
+  p.append(how);
+}
+
+// ---------- map ----------
+function renderMap() {
+  const p = $("#p-map"); p.replaceChildren();
+  const today = dayIndex();
+  const legend = el("div", { class: "row" }, Object.keys(SECTIONS).map(chip));
+  const map = el("div", { class: "map" }, DAYS.map((D, i) => {
+    const n = i + 1; const date = new Date(START); date.setDate(date.getDate() + i);
+    return el("button", { class: "tile" + (state.done[n] ? " done" : "") + (n === today ? " today" : "") + (D.boss ? " boss" : ""), style: "--c:var(--s-" + D.s + ")", onclick: () => { viewDay = n; show("today") }, "aria-label": "Day " + n + ": " + D.t },
+      el("span", { class: "n" }, String(n)),
+      el("span", { class: "label" }, date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })),
+      el("span", { class: "t" }, D.t));
+  }));
+  p.append(el("div", { class: "card" }, el("h3", {}, "The 30-day board"), el("p", { class: "muted", style: "margin:0" }, "Tap a day to open its quest. ⚔ marks a boss battle. Amber outline is today."), legend, map));
+}
+
+// ---------- flashcards ----------
+let fl = { sec: "ALL", deck: [], i: 0, known: 0 };
+function newDeck() { fl.deck = shuffle(CARDS.filter(c => fl.sec === "ALL" || c[0] === fl.sec)); fl.i = 0; fl.known = 0 }
+function secPicker(val, onpick) {
+  return el("div", { class: "row" },
+    [["ALL", "All sections"], ...Object.entries(SECTIONS).map(([k, S]) => [k, S.name])].map(([k, l]) =>
+      el("button", { class: "btn " + (val === k ? "primary" : "ghost"), style: "padding:5px 10px;font-size:13px", onclick: () => onpick(k) }, l)));
+}
+function renderFlash() {
+  if (!fl.deck.length) newDeck();
+  const p = $("#p-flash"); p.replaceChildren();
+  p.append(secPicker(fl.sec, k => { fl.sec = k; newDeck(); renderFlash() }));
+  if (fl.i >= fl.deck.length) {
+    p.append(el("div", { class: "card" }, el("h2", {}, "Deck cleared"), el("p", {}, "You knew " + fl.known + " of " + fl.deck.length + " cards."), el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => { newDeck(); renderFlash() } }, "Shuffle again"))));
+    return;
+  }
+  const c = fl.deck[fl.i];
+  const card = el("div", { class: "flash", tabindex: "0", role: "button", "aria-label": "Flip card", onclick: () => card.classList.toggle("flipped"), onkeydown: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); card.classList.toggle("flipped") } } },
+    el("div", { class: "flash-inner" },
+      el("div", { class: "face" }, chip(c[0]), el("div", { class: "term" }, c[1]), el("div", { class: "label" }, "Tap to flip")),
+      el("div", { class: "face back" }, el("div", { class: "label" }, c[1]), el("div", { class: "def" }, c[2]))));
+  const next = (k) => { if (k) { fl.known++; addXP(2) } fl.i++; save(); renderFlash() };
+  p.append(el("div", { class: "card" },
+    el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "label" }, "Card " + (fl.i + 1) + " / " + fl.deck.length), el("span", { class: "label" }, "Known: " + fl.known)),
+    card,
+    el("div", { class: "row" }, el("button", { class: "btn", onclick: () => next(false) }, "Still learning"), el("button", { class: "btn primary", onclick: () => next(true) }, "Got it +$2K"))));
+}
+
+// ---------- quiz ----------
+let qz = null, timerT = null;
+function renderQuizHome() {
+  if (qz && !qz.finished) return renderQuestion();
+  const p = $("#p-quiz"); p.replaceChildren();
+  const missedIds = Object.keys(state.missed).filter(k => state.missed[k] > 0).map(Number);
+  p.append(el("div", { class: "grid2" },
+    el("div", { class: "card" },
+      el("h3", {}, "Practice quiz"),
+      el("p", { class: "muted", style: "margin:0" }, "8 questions from one section, answers explained right away. +$10K per right answer."),
+      secPicker(null, k => startQuiz(k === "ALL" ? null : k, 8)),
+      missedIds.length ? el("div", { class: "row" }, el("button", { class: "btn", onclick: () => startQuiz(null, Math.min(10, missedIds.length), missedIds) }, "Retry my " + missedIds.length + " missed question" + (missedIds.length === 1 ? "" : "s"))) : null),
+    el("div", { class: "card" },
+      el("h3", {}, "⚔ Boss battle"),
+      el("p", { style: "margin:0" }, "15 questions from every section, at exam pace: 26 minutes (1 min 45 s each). Explanations come at the end, on your receipt. Double ARR on wins."),
+      el("div", { class: "row" }, el("button", { class: "btn primary", onclick: startBoss }, "Start boss battle")))));
+  p.append(el("p", { class: "muted", style: "font-size:13px;margin:0" }, "These are practice questions written from the official exam outline. They are not real exam questions. Claude adds more as you reach each section."));
+}
+function startQuiz(sec, n, ids) {
+  let pool = ids ? QS.map((q, i) => i).filter(i => ids.includes(i)) : QS.map((q, i) => i).filter(i => !sec || QS[i][0] === sec);
+  qz = { mode: "practice", items: shuffle(pool).slice(0, n), i: 0, answers: [], finished: false, sec };
+  renderQuestion();
+}
+function startBoss() {
+  // weight sections roughly like the exam
+  const per = { P: 3, I: 2, C: 2, Q: 3, O: 2, A: 2, B: 1 }; let items = [];
+  for (const [s, k] of Object.entries(per)) items = items.concat(shuffle(QS.map((q, i) => i).filter(i => QS[i][0] === s)).slice(0, k));
+  qz = { mode: "boss", items: shuffle(items), i: 0, answers: [], finished: false, ends: Date.now() + items.length * 105 * 1000 };
+  clearInterval(timerT); timerT = setInterval(tick, 1000);
+  renderQuestion();
+}
+function tick() {
+  if (!qz || qz.mode !== "boss" || qz.finished) { clearInterval(timerT); return }
+  const t = $("#timer"); const left = Math.max(0, Math.round((qz.ends - Date.now()) / 1000));
+  if (t) { t.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); t.classList.toggle("low", left < 120) }
+  if (left <= 0) finishQuiz();
+}
+function renderQuestion() {
+  const p = $("#p-quiz"); p.replaceChildren();
+  const qi = qz.items[qz.i]; const [s, text, opts, ans, why] = QS[qi];
+  const answered = qz.answers[qz.i] != null;
+  const order = qz.order && qz.order[qz.i] || (qz.order = qz.order || [], qz.order[qz.i] = shuffle(opts.map((_, i) => i)));
+  const card = el("div", { class: "card" },
+    el("div", { class: "row", style: "justify-content:space-between" },
+      el("div", { class: "row" }, el("span", { class: "label" }, (qz.mode === "boss" ? "Boss · " : "") + "Q" + (qz.i + 1) + " / " + qz.items.length), chip(s)),
+      qz.mode === "boss" ? el("span", { class: "timer", id: "timer" }, "") : null),
+    el("div", { class: "q-text" }, text),
+    el("div", { class: "opts" }, order.map((oi, pos) => {
+      const b = el("button", { class: "opt", onclick: () => choose(oi) }, el("span", { class: "k" }, "ABCD"[pos]), el("span", {}, opts[oi]));
+      if (answered && qz.mode === "practice") { b.disabled = true; if (oi === ans) b.classList.add("right"); else if (oi === qz.answers[qz.i]) b.classList.add("wrong") }
+      return b;
+    })));
+  if (answered && qz.mode === "practice") {
+    const ok = qz.answers[qz.i] === ans;
+    card.append(el("div", { class: "why" }, el("b", { style: "color:var(--" + (ok ? "good" : "bad") + ")" }, ok ? "Booked! " : "Not quite. "), why),
+      el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => { qz.i++; qz.i >= qz.items.length ? finishQuiz() : renderQuestion() } }, qz.i + 1 >= qz.items.length ? "Print my receipt" : "Next question")));
+  }
+  card.append(el("div", { class: "row" }, el("button", { class: "btn ghost", style: "font-size:13px", onclick: () => { qz = null; clearInterval(timerT); renderQuizHome() } }, "Quit")));
+  p.append(card);
+  if (qz.mode === "boss") tick();
+}
+function choose(oi) {
+  if (qz.answers[qz.i] != null) return;
+  qz.answers[qz.i] = oi;
+  if (qz.mode === "boss") { qz.i++; qz.i >= qz.items.length ? finishQuiz() : renderQuestion() } else renderQuestion();
+}
+function finishQuiz() {
+  clearInterval(timerT); qz.finished = true;
+  let right = 0;
+  qz.items.forEach((qi, k) => {
+    const s = QS[qi][0]; const ok = qz.answers[k] === QS[qi][3];
+    state.sec[s] = state.sec[s] || { c: 0, t: 0 }; state.sec[s].t++; if (ok) { state.sec[s].c++; right++ }
+    if (qz.answers[k] != null || qz.mode === "boss") state.missed[qi] = ok ? 0 : (state.missed[qi] || 0) + 1;
+  });
+  const pct = Math.round(100 * right / qz.items.length); const win = pct >= 63;
+  const earned = right * 10 * (qz.mode === "boss" && win ? 2 : 1);
+  state.log.push({ at: new Date().toISOString(), mode: qz.mode, sec: qz.sec || "ALL", right, total: qz.items.length });
+  addXP(earned); save();
+  const p = $("#p-quiz"); p.replaceChildren();
+  const rc = el("div", { class: "receipt", role: "region", "aria-label": "Quiz receipt" },
+    el("div", { class: "ctr", style: "font-weight:600" }, "REVENUE CLOUD QUEST"),
+    el("div", { class: "ctr" }, (qz.mode === "boss" ? "BOSS BATTLE" : "PRACTICE") + " · " + new Date().toLocaleString()),
+    el("div", { class: "hr" }),
+    qz.items.map((qi, k) => { const ok = qz.answers[k] === QS[qi][3]; return el("div", { class: "ln" }, el("span", {}, (k + 1) + ". " + QS[qi][1]), el("span", {}, ok ? "✓ $10K" : qz.answers[k] == null ? "— $0" : "✗ $0")) }),
+    el("div", { class: "hr" }),
+    el("div", { class: "ln big" }, el("span", {}, "SCORE"), el("span", {}, right + "/" + qz.items.length + " · " + pct + "%")),
+    el("div", { class: "ln" }, el("span", {}, "ARR BOOKED" + (qz.mode === "boss" && win ? " (2× boss bonus)" : "")), el("span", {}, money(earned))),
+    el("div", { class: "ln" }, el("span", {}, "PASS MARK"), el("span", {}, "63%")),
+    el("div", { class: "stamp", style: "color:var(--" + (win ? "good" : "bad") + ")" }, win ? "Closed won" : "Closed lost"),
+    el("div", { class: "ctr muted" }, win ? "Thank you for your business." : "Review the misses below and try again."));
+  const misses = qz.items.map((qi, k) => [qi, k]).filter(([qi, k]) => qz.answers[k] !== QS[qi][3]);
+  const review = misses.length ? el("div", { class: "card" }, el("h3", {}, "Review your misses"),
+    misses.map(([qi, k]) => el("div", { class: "why" }, el("div", { style: "font-weight:700" }, QS[qi][1]), el("div", {}, "Answer: ", el("b", {}, QS[qi][2][QS[qi][3]])), el("div", { class: "muted" }, QS[qi][4])))) : null;
+  p.append(rc, review, el("div", { class: "row", style: "justify-content:center" },
+    el("button", { class: "btn primary", onclick: () => { qz = null; renderQuizHome() } }, "Back to quizzes")));
+}
+
+// ---------- match ----------
+let mt = null;
+function newMatch() {
+  const pick = shuffle(CARDS).slice(0, 6);
+  mt = { pairs: pick, left: shuffle(pick.map((c, i) => i)), right: shuffle(pick.map((c, i) => i)), sel: null, ok: new Set(), misses: 0, t0: Date.now() };
+}
+function renderMatch() {
+  if (!mt) newMatch();
+  const p = $("#p-match"); p.replaceChildren();
+  if (mt.ok.size === mt.pairs.length) {
+    const secs = Math.round((Date.now() - mt.t0) / 1000);
+    p.append(el("div", { class: "card" }, el("h2", {}, "Deal desk cleared"), el("p", {}, "6 pairs in " + secs + " s with " + mt.misses + " miss" + (mt.misses === 1 ? "" : "es") + "."),
+      el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => { newMatch(); renderMatch() } }, "Play again"))));
+    return;
+  }
+  const L = el("div", { class: "col" }, mt.left.map(i => el("button", { class: "mi term" + (mt.ok.has(i) ? " ok" : "") + (mt.sel === i ? " sel" : ""), disabled: mt.ok.has(i), onclick: () => { mt.sel = i; renderMatch() } }, mt.pairs[i][1])));
+  const R = el("div", { class: "col" }, mt.right.map(i => el("button", { class: "mi" + (mt.ok.has(i) ? " ok" : ""), disabled: mt.ok.has(i), onclick: (e) => {
+    if (mt.sel == null) { toast("Pick a term on the left first"); return }
+    if (mt.sel === i) { mt.ok.add(i); mt.sel = null; if (mt.ok.size === mt.pairs.length) { addXP(30, "Round cleared: +$30K"); save() } renderMatch() }
+    else { mt.misses++; e.currentTarget.classList.remove("shake"); void e.currentTarget.offsetWidth; e.currentTarget.classList.add("shake") }
+  } }, mt.pairs[i][2])));
+  p.append(el("div", { class: "card" },
+    el("div", { class: "row", style: "justify-content:space-between" }, el("h3", {}, "Match the term to its job"), el("span", { class: "label" }, mt.ok.size + "/6 matched · misses " + mt.misses)),
+    el("p", { class: "muted", style: "margin:0" }, "Pick a term, then the description that fits. Clear all 6 for +$30K."),
+    el("div", { class: "match" }, L, R)));
+}
+
+// ---------- boot ----------
+merge(lsGet());
+renderLedger();
+let startTab = "today"; try { startTab = localStorage.getItem("rcq-tab") || "today" } catch {}
+show(["today","map","flash","quiz","match"].includes(startTab) ? startTab : "today");
+
+(async () => {
+  if (!window.claude || !window.claude.use) return;
+  db = await window.claude.use("db");
+  if (!db) return;
+  docRef = db.doc("progress/state");
+  try {
+    const snap = await docRef.get();
+    if (snap.exists) { const remote = snap.data(); const local = state; merge(JSON.parse(JSON.stringify(remote))); if ((local.xp || 0) > (state.xp || 0)) { merge(local); save() } }
+    setSync("Progress synced");
+    renderLedger(); show(current);
+  } catch (e) { setSync("Saving: this browser only") }
+})();
+</script>

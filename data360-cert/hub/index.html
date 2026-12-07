@@ -1,0 +1,639 @@
+<title>Data 360 Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a data pipeline console. Stats strip on top, tabbed work area below; quiz results print as a unification job log. */
+:root {
+  --bg: #eef0f7;
+  --surface: #fafbff;
+  --paper: #ffffff;
+  --ink: #171a33;
+  --muted: #5d6283;
+  --line: #d6d9ea;
+  --accent: #0a7ea4;
+  --accent-ink: #ffffff;
+  --amber: #b86b00;
+  --bad: #c0264b;
+  --good: #11865a;
+  --s-S: #5a4fcf; --s-T: #6b7280; --s-G: #0a7ea4; --s-H: #a2449e; --s-E: #b86b00; --s-A: #11865a;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1020; --surface: #15182c; --paper: #1b1f37; --ink: #e7e9f7; --muted: #9da2c4; --line: #2b3050;
+  --accent: #39c3ec; --accent-ink: #04131a; --amber: #f2b24a; --bad: #ff6f8f; --good: #45d49a;
+  --s-S: #9d94ff; --s-T: #aab0c0; --s-G: #39c3ec; --s-H: #e48ae0; --s-E: #f2b24a; --s-A: #45d49a;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1020; --surface: #15182c; --paper: #1b1f37; --ink: #e7e9f7; --muted: #9da2c4; --line: #2b3050;
+  --accent: #39c3ec; --accent-ink: #04131a; --amber: #f2b24a; --bad: #ff6f8f; --good: #45d49a;
+  --s-S: #9d94ff; --s-T: #aab0c0; --s-G: #39c3ec; --s-H: #e48ae0; --s-E: #f2b24a; --s-A: #45d49a;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5 }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 20px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(28px, 6vw, 44px); font-weight: 800; line-height: 1; letter-spacing: -.01em }
+h2 { font-size: 22px; font-weight: 800 }
+h3 { font-size: 16px; font-weight: 500 }
+a { color: var(--accent) }
+.muted { color: var(--muted) }
+.label { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+button { font: inherit; cursor: pointer }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px }
+
+header.top { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between }
+.sub { margin: 8px 0 0; color: var(--muted); max-width: 62ch }
+.ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--surface); border-radius: 8px }
+.ledger > div { padding: 10px 14px; border-left: 1px solid var(--line); min-width: 0 }
+.ledger > div:first-child { border-left: 0 }
+.ledger b { display: block; font-family: var(--display); font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums }
+.ledger small { color: var(--muted); font-size: 12px }
+.lvl-bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden }
+.lvl-bar i { display: block; height: 100%; background: var(--accent) }
+
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 2px solid var(--line) }
+nav.tabs button { background: none; border: 0; padding: 10px 14px; font-family: var(--display); font-size: 14px; font-weight: 500; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+
+.panel { display: grid; gap: 16px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0 }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px }
+.btn { border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); padding: 8px 14px; border-radius: 6px; font-weight: 600 }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.btn.ghost { border-color: var(--line) }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor }
+.sec-S { color: var(--s-S) } .sec-T { color: var(--s-T) } .sec-G { color: var(--s-G) } .sec-H { color: var(--s-H) } .sec-E { color: var(--s-E) } .sec-A { color: var(--s-A) }
+
+.pipe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--mono); font-size: 12px }
+.pipe span { padding: 4px 8px; border-radius: 4px; border: 1px solid currentColor }
+.pipe i { color: var(--muted); font-style: normal }
+
+.quest-links { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none }
+.quest-links li { display: flex; gap: 10px; align-items: baseline }
+.quest-links li::before { content: "→"; color: var(--accent); font-family: var(--mono) }
+.tip { border-left: 3px solid var(--amber); padding: 4px 0 4px 12px; margin: 0 }
+
+.bars { display: grid; gap: 10px }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 4px 10px; align-items: center; font-size: 13px }
+.bar .track { grid-column: 1 / -1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden }
+.bar .track i { display: block; height: 100% }
+.bar .pct { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums }
+
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px }
+.tile { text-align: left; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--c, var(--line)); border-radius: 6px; padding: 8px 10px; display: grid; gap: 2px; min-height: 92px; color: var(--ink) }
+.tile .n { font-family: var(--display); font-size: 20px; font-weight: 800; line-height: 1.1 }
+.tile .t { font-size: 12px; line-height: 1.3; color: var(--muted) }
+.tile.done { background: var(--paper) }
+.tile.done .n::after { content: " ✓"; color: var(--good) }
+.tile.today { outline: 3px solid var(--amber); outline-offset: 1px }
+.tile.boss .n::before { content: "⚔ "; font-size: 15px }
+.tile.phase2 { border-style: dashed; border-top-style: solid }
+
+.flash { perspective: 1000px; cursor: pointer }
+.flash-inner { position: relative; min-height: 240px; transition: transform .45s; transform-style: preserve-3d }
+.flash.flipped .flash-inner { transform: rotateY(180deg) }
+.face { position: absolute; inset: 0; backface-visibility: hidden; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--paper); padding: 22px; display: grid; place-content: center; text-align: center; gap: 10px; overflow: auto }
+.face.back { transform: rotateY(180deg) }
+.face .term { font-family: var(--display); font-size: clamp(22px, 4.5vw, 32px); font-weight: 800; line-height: 1.15 }
+.face .def { font-size: 17px; max-width: 52ch }
+
+.q-text { font-size: 18px; font-weight: 700 }
+.opts { display: grid; gap: 8px }
+.opt { text-align: left; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 10px 12px; display: flex; gap: 10px }
+.opt .k { font-family: var(--mono); font-weight: 600; color: var(--muted) }
+.opt:hover:not(:disabled) { border-color: var(--ink) }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--paper)) }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--paper)) }
+.why { border-top: 1px dashed var(--line); padding-top: 10px }
+.timer { font-family: var(--mono); font-size: 20px; font-variant-numeric: tabular-nums }
+.timer.low { color: var(--bad) }
+
+.log { background: var(--paper); font-family: var(--mono); font-size: 13px; max-width: 460px; width: 100%; margin: 0 auto; padding: 18px 20px 22px; border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 6px }
+.log .hd { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase }
+.log .hr { border-top: 1px dashed var(--line); margin: 6px 0 }
+.log .ln { display: flex; justify-content: space-between; gap: 10px }
+.log .ln span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.log .big { font-size: 20px; font-weight: 600 }
+.stamp { justify-self: center; font-family: var(--display); font-size: 24px; font-weight: 800; padding: 4px 14px; border: 3px solid currentColor; border-radius: 6px; transform: rotate(-5deg); letter-spacing: .04em }
+
+.match { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px }
+.match .col { display: grid; gap: 8px; align-content: start }
+.mi { text-align: left; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 9px 11px; font-size: 14px }
+.mi.term { font-weight: 700 }
+.mi.sel { border-color: var(--amber); box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 30%, transparent) }
+.mi.ok { border-color: var(--good); opacity: .45 }
+.mi.shake { animation: shake .3s }
+@keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+
+.sync { font-family: var(--mono); font-size: 11px; color: var(--muted) }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none }
+.toast.on { opacity: 1 }
+
+@media (max-width: 720px) {
+  .grid2, .match { grid-template-columns: minmax(0, 1fr) }
+  .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ledger > div:nth-child(3) { border-left: 0 }
+  .ledger > div:nth-child(n+3) { border-top: 1px solid var(--line) }
+  .flash-inner { min-height: 300px }
+}
+@media (prefers-reduced-motion: reduce) { .flash-inner { transition: none } .mi.shake { animation: none } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Data 360 Consultant · then Agentforce</div>
+      <h1>Data 360 Quest</h1>
+      <p class="sub">One quest a day, a boss battle every week, exam on Sun 27 Dec. Every right answer unifies more customer profiles.</p>
+    </div>
+    <span class="sync" id="sync">Saving: this browser only</span>
+  </header>
+
+  <section class="ledger" aria-label="Your stats">
+    <div><span class="label">Profiles unified</span><b id="xp">0</b><small id="lvl">Data Rookie</small><div class="lvl-bar"><i id="lvlbar" style="width:0"></i></div></div>
+    <div><span class="label">Today</span><b id="dayn">Day 1</b><small id="phase">Phase 1 · Data 360</small></div>
+    <div><span class="label">Exam in</span><b id="left">29 d</b><small>Sun 27 Dec 2026</small></div>
+    <div><span class="label">Quests done</span><b id="done">0/30</b><small id="streak">Streak: 0</small></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-today" aria-selected="true" data-tab="today">Today</button>
+    <button role="tab" id="t-map" aria-selected="false" data-tab="map">Map</button>
+    <button role="tab" id="t-flash" aria-selected="false" data-tab="flash">Flashcards</button>
+    <button role="tab" id="t-quiz" aria-selected="false" data-tab="quiz">Quiz</button>
+    <button role="tab" id="t-match" aria-selected="false" data-tab="match">Match</button>
+  </nav>
+
+  <section class="panel" id="p-today"></section>
+  <section class="panel" id="p-map" hidden></section>
+  <section class="panel" id="p-flash" hidden></section>
+  <section class="panel" id="p-quiz" hidden></section>
+  <section class="panel" id="p-match" hidden></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const START = new Date(2026, 10, 28); // Day 1 = Sat 28 Nov 2026 (restarted from the original 30 Oct)
+const EXAM = new Date(2026, 11, 27);
+const PASS = 70;
+const TH = "https://trailhead.salesforce.com/content/learn/modules/";
+const PJ = "https://trailhead.salesforce.com/content/learn/projects/";
+const TR = "?trail_id=prepare-for-your-salesforce-data-360-consultant-exam";
+
+const SECTIONS = {
+  S: { name: "Solution Positioning", w: 14 },
+  T: { name: "Setup and Administration", w: 13 },
+  G: { name: "Connection and Ingestion", w: 18 },
+  H: { name: "Harmonization and Unification", w: 17 },
+  E: { name: "Enhancements, Sharing, Analysis", w: 18 },
+  A: { name: "Activations and Utilization", w: 20 },
+};
+
+const m = (slug, label) => [label, TH + slug + TR];
+const proj = (unit, label) => [label, PJ + "explore-data-cloud-core-functionality/" + unit + TR];
+const DAYS = [
+  { s: "S", t: "What is Data 360?", links: [["About Data 360 (help article)", "https://help.salesforce.com/s/articleView?id=data.c360_a_data_cloud.htm&type=5"], m("data-cloud-explore-the-data-landscape", "Explore the Data Landscape"), m("data-cloud-discover-the-value", "Discover the Value")], tip: "Goal for today: say the Data 360 pipeline out loud. Connect → ingest → map → unify → enhance → segment → activate." },
+  { s: "S", t: "Credits, real time, AI", links: [m("data-cloud-credit-consumption-quick-look", "Credit Consumption: Quick Look"), m("real-time-use-cases-in-data-cloud", "Real-Time Use Cases"), m("ai-data-crm-quick-look", "Data + AI + CRM: Quick Look")], tip: "Data 360 is paid for by credits used. Every job (ingest, unify, segment) spends credits. Expect a question about designing to save credits." },
+  { s: "S", t: "Planning + ethics", links: [m("ai-data-project-planning", "AI + Data: Project Planning"), m("ethical-data-use-best-practices-quick-look", "Ethical Data Use: Quick Look")], tip: "Ethics questions have a pattern: collect only what you need, respect consent, be transparent.", boss: "Mini-boss: Solution Positioning" },
+  { s: "T", t: "Set up Data 360", links: [m("customer-360-audiences-for-admins", "Data 360 Setup")], tip: "Know the standard permission sets by job: Admin sets things up, marketing roles build segments and activations." },
+  { s: "T", t: "Governance + data spaces", links: [m("data-cloud-data-governance-strategies", "Data Governance Strategies"), m("data-spaces-in-data-cloud-quick-look", "Data Spaces: Quick Look")], tip: "Data spaces split data inside one Data 360 instance, for example by brand or region." },
+  { s: "T", t: "Multi-org + packaging", links: [m("data-cloud-one-quick-look", "Data Cloud One"), m("packaging-and-data-kits-in-salesforce-cdp", "Packaging and Data Kits"), m("data-cloud-solutions-on-appexchange-quick-look", "Solutions on AgentExchange")], tip: "Data kits carry Data 360 setup (streams, mappings, segments) from sandbox to production, or out to customers." },
+  { s: "G", t: "Connectors", links: [m("data-cloud-connectors-and-integrations", "Connectors and Integrations")], tip: "List the connector families: Salesforce CRM, Marketing Cloud, cloud storage, Ingestion API, Web/Mobile SDK, Zero Copy partners." },
+  { s: "G", t: "🛠 Your playground", links: [proj("create-data-streams-1", "Project unit 1: Create data streams (click Create Playground)"), proj("create-fields-and-map-your-data", "Project unit 2: Create fields and map data")], tip: "Write down the playground's expiry date. Then run: sf org login web -a d360 so Claude can check your work." },
+  { s: "G", t: "Zero Copy", links: [m("data-cloud-with-zero-copy", "Data 360 with Zero Copy")], tip: "Zero Copy has two directions. Federation reads data from Snowflake, Databricks and others without copying it. Sharing lets them read Data 360." },
+  { s: "G", t: "Transforms", links: [m("batch-data-transforms-in-data-cloud-quick-look", "Batch Transforms: Quick Look"), m("streaming-data-transforms-quick-look", "Streaming Transforms: Quick Look")], tip: "Batch = scheduled, heavy work like joins and aggregates. Streaming = near real time, row by row.", boss: "Boss Battle 1: S, T, G" },
+  { s: "H", t: "The data model", links: [m("customer-360-data-model-for-customer-data-platform", "Customer 360 Data Model")], tip: "Fields from data lake objects (DLOs) get mapped to data model objects (DMOs). Individual and the Contact Point objects are the core of a person." },
+  { s: "H", t: "Keys + identity, part 1", links: [m("fully-qualified-keys-in-data-cloud-quick-look", "Fully Qualified Keys: Quick Look"), m("data-and-identity-in-salesforce-cdp", "Data and Identity, first half")], tip: "Fully qualified keys stop record ID 123 from System A clashing with ID 123 from System B." },
+  { s: "H", t: "🛠 Unify", links: [m("data-and-identity-in-salesforce-cdp", "Data and Identity, second half"), proj("unify-your-data", "Project unit 3: Unify your data")], tip: "Match rules decide who is the same person. Reconciliation rules decide which value wins." },
+  { s: "E", t: "🛠 Insights", links: [m("customer-data-platform-insights", "Data 360 Insights"), proj("create-an-insight", "Project unit 4: Create an insight")], tip: "Calculated insights = batch metrics like lifetime value. Streaming insights = near real time, over time windows." },
+  { s: "E", t: "Enrichments + data graphs", links: [m("data-cloud-enrichments", "Enrichments"), m("data-graphs-in-data-cloud", "Data Graphs")], tip: "Enrichments put Data 360 data on CRM records. Data graphs pre-join a profile for fast, real-time lookups." },
+  { s: "E", t: "Reports + Tableau Next", links: [m("introduction-to-data-cloud-reports", "Intro to Data 360 Reports"), m("tableau-next-quick-look", "Tableau Next: Quick Look")], tip: "Know what you can report on, and where Tableau Next fits." },
+  { s: "E", t: "Predictive AI", links: [m("machine-learning-predictions-quick-look", "ML Predictions: Quick Look"), m("build-ai-models-in-einstein-studio", "Predict with AI Models")], tip: "Two ways in: build a model with no code, or bring your own model from Databricks, SageMaker or Vertex AI.", boss: "Boss Battle 2: H, E" },
+  { s: "A", t: "Segmentation", links: [m("customer-360-audiences-segmentation", "Segmentation in Data 360")], tip: "This section is 20% of the exam, the biggest. Learn segment types, how often they publish, and waterfall segments." },
+  { s: "A", t: "🛠 Segment + capping", links: [proj("build-a-segment-and-report", "Project unit 5: Build a segment and report"), m("communication-capping-in-data-cloud-quick-look", "Communication Capping: Quick Look")], tip: "Activation = segment + activation target + attributes and contact points." },
+  { s: "A", t: "Ads + Marketing Cloud", links: [m("advertising-with-data-cloud", "Advertising with Data 360"), m("data-clouddriven-interactions-in-marketing-cloud", "Interactions in Marketing Cloud Engagement")], tip: "Follow one segment from Data 360 out to an ad platform and to Marketing Cloud." },
+  { s: "A", t: "Act on data", links: [m("sales-cloud-enhancements-with-data-cloud-quick-look", "Agentforce Sales + Data 360: Quick Look"), m("service-and-data-cloud-quick-look", "Service + Data 360: Quick Look"), m("data-cloud-powered-agentforce", "Data 360-Powered Agentforce")], tip: "Data actions and flows triggered by Data 360 are how data starts something happening. Expect scenario questions on them." },
+  { s: "E", t: "🛠 Unstructured data", links: [[ "Unstructured Data in Data 360 (project)", PJ + "unstructured-data-in-data-cloud" + TR ]], tip: "Search indexes, vectors, retrievers: this is the bridge into Agentforce." },
+  { s: "S", t: "Mock exam 1", links: [], tip: "60 questions, 105 minutes. Ask Claude for a full mock, or run the 15-question boss battle 4 times.", mock: true },
+  { s: "S", t: "Fix weak areas", links: [], tip: "Look at your section bars. Redo the lowest one's modules, then quiz on it.", boss: "Boss Battle 3: Activation" },
+  { s: "S", t: "Mock exam 2", links: [], tip: "Under 78%? Move the exam by a few days. The pass mark is 70%, so you need a buffer.", mock: true },
+  { s: "S", t: "Weak areas + flash blitz", links: [], tip: "Flashcards on every section, then quiz your two weakest." },
+  { s: "S", t: "Mock exam 3", links: [], tip: "Target: 85% or more.", mock: true },
+  { s: "S", t: "Glossary blitz", links: [], tip: "Say every flashcard term out loud and explain it in one sentence." },
+  { s: "S", t: "Light review", links: [], tip: "No new topics. Sleep early." },
+  { s: "S", t: "EXAM DAY", links: [], tip: "Read each question twice. Flag and move on: 105 minutes is 1 min 45 s per question." },
+];
+const PHASE2 = ["AI agents", "AI agents", "AI agents", "AI agents", "AI agents", "Prompts", "Prompts", "Prompts", "Data for agents", "Testing", "Deploying", "Governance", "Multi-agent", "Build one"];
+
+// Practice questions written for this hub from the official exam outline; not real exam questions.
+const QS = [
+  ["S","Which statement best describes Data 360?",["A CRM for sales reps","A platform that connects and unifies customer data from many sources into profiles you can analyze, act on and use for AI","An email marketing tool","A backup service for Salesforce"],1,"Data 360 ingests and harmonizes data, unifies it into profiles, then makes it available for insights, segments, activations and AI."],
+  ["S","What is Data 360's main role in generative AI on Salesforce?",["Training new large language models","Grounding prompts and agents with trusted, unified customer data","Replacing the Trust Layer","Hosting chatbots"],1,"Data 360 supplies the context, including unstructured data through search indexes and retrievers, that grounds AI responses."],
+  ["S","A customer is new to Data 360. Which first use case is most typical?",["Rebuild their ERP","Unify customer profiles from Sales and Service data, then build a segment for a campaign","Replace their data warehouse on day one","Migrate all files"],1,"Start with a clear, high-value use case: unify profiles, then segment and activate."],
+  ["S","How is Data 360 usage mainly paid for?",["Per user license only","Consumption credits spent by actions like ingestion, unification and segmentation","Free and unlimited","Per API call to Marketing Cloud"],1,"Data 360 is consumption based. Design choices such as how often jobs run affect credit use."],
+  ["S","Which practice follows ethical data use principles?",["Collect every field available just in case","Collect only data needed for a stated purpose and respect consent","Share data with partners by default","Keep data forever"],1,"Data minimization, consent and transparency are core principles."],
+  ["S","A retailer wants website offers to change within seconds of what a visitor does. Which Data 360 strength applies?",["Real-time data and real-time use cases","Weekly batch reports","Manual CSV uploads","Data kits"],0,"Real-time ingestion, data graphs and real-time actions support in-the-moment personalization."],
+  ["T","Which standard permission set gives full access to set up and manage Data 360?",["Data Cloud Admin","Standard User","Marketing User","Data Cloud Data Aware Specialist"],0,"The admin permission set covers setup and configuration. Narrower sets exist for marketing and data-aware users."],
+  ["T","A company wants Brand A and Brand B data kept apart inside one Data 360 instance. What should they use?",["Two separate production orgs","Data spaces","Record types","Profiles"],1,"Data spaces logically partition data, metadata and processes within one Data 360 org."],
+  ["T","How do you move Data 360 setup, such as data streams and mappings, from a sandbox to production?",["Recreate it manually every time","Package it with data kits","Export to CSV","Use change sets for objects only"],1,"Data kits bundle Data 360 metadata for packaging and deployment."],
+  ["T","Several Salesforce orgs need to use one shared Data 360 instance. What enables this?",["Data Cloud One (home org with companion orgs)","Salesforce-to-Salesforce","Duplicate rules","Territory management"],0,"Data Cloud One connects companion orgs to a single home Data 360 org."],
+  ["T","An admin wants to look at the records that landed in a data model object to troubleshoot a mapping. Which tool helps?",["Data Explorer","Setup Audit Trail","Debug logs only","Schema Builder"],0,"Data Explorer (and the query editor) lets you inspect records in data lake and data model objects."],
+  ["T","Legal requires sensitive fields to be visible only to certain users. What applies?",["Data governance: classify and tag the data, then apply access policies","Delete the fields","Turn off Data 360","Store them in a static resource"],0,"Governance features let you classify sensitive data and control who sees it."],
+  ["G","What does a data stream do?",["Sends emails","Brings data from a source into Data 360, where it lands in a data lake object","Creates segments","Merges profiles"],1,"Data streams connect a source to Data 360, and ingested data is stored in data lake objects (DLOs)."],
+  ["G","Where is raw ingested data stored before it's mapped to the data model?",["Data model object (DMO)","Data lake object (DLO)","Unified Individual","Calculated insight"],1,"DLOs hold ingested data. Mapping then connects DLO fields to DMOs."],
+  ["G","When you create a data stream for website click events, which category should you choose?",["Profile","Engagement","Other","Lookup"],1,"Engagement data is time-series event data and needs an event date-time field. Profile describes the person. Other is for everything else."],
+  ["G","A customer keeps product data in Snowflake and doesn't want to copy it into Data 360. What fits?",["Zero Copy data federation","Nightly CSV export","Ingestion API bulk load","Data kits"],0,"Zero Copy federation queries data where it lives, with no copying."],
+  ["G","A custom app needs to send events to Data 360 in near real time. Which option fits?",["Ingestion API (streaming)","Data Loader","Report export","Email-to-Case"],0,"The Ingestion API supports streaming and bulk patterns for external systems."],
+  ["G","Data needs complex joins and aggregations across several DLOs on a schedule. Which transform fits?",["Streaming data transform","Batch data transform","Formula field","Validation rule"],1,"Batch transforms handle heavy, multi-object logic on a schedule. Streaming transforms work near real time, row by row."],
+  ["G","Phone numbers arrive in mixed formats, and you want a cleaned value at ingestion time. What's the simplest option?",["A formula field on the data stream","An Apex trigger","A segment","A data action"],0,"Formula fields at ingestion can normalize values or derive simple calculations."],
+  ["G","Which connector captures website and mobile app behavior?",["Web and Mobile SDK connectors","CRM connector","Data kits","Einstein Studio"],0,"The Web and Mobile SDKs send engagement events to Data 360."],
+  ["H","What is a data model object (DMO)?",["A raw storage table","A harmonized object in the Customer 360 Data Model that DLO fields are mapped to","A segment","A dashboard"],1,"DMOs give you one standard structure across all sources."],
+  ["H","Which DMO is the starting point for a person's profile before unification?",["Individual","Account Contact","Unified Link","Sales Order"],0,"Individual holds person data. Contact Point objects (email, phone, address) relate to it."],
+  ["H","In identity resolution, what decides which records belong to the same person?",["Reconciliation rules","Match rules","Activation targets","Data spaces"],1,"Match rules (exact, fuzzy or normalized on fields like email and name) find records that are the same person."],
+  ["H","Two sources disagree on a person's first name. What decides which value goes on the unified profile?",["Match rules","Reconciliation rules, such as Most Recent, Most Frequent or Source Priority","Segment filters","Data kits"],1,"Reconciliation rules choose the winning value for each field."],
+  ["H","What does a successful identity resolution ruleset produce?",["Unified Individual profiles","Duplicate records","New data streams","Activation targets"],0,"The ruleset builds unified profiles linked to the source records."],
+  ["H","Two source systems both use record ID 1001 for different people. What prevents a key clash?",["Fully qualified keys","Fuzzy matching","Waterfall segments","Communication capping"],0,"Fully qualified keys add a source qualifier to the key so IDs from different sources don't collide."],
+  ["H","A company wants to match people on their loyalty membership number. Where is that ID modeled?",["Party Identification","Contact Point Email","Calculated insight","Data graph"],0,"Party Identification holds external IDs, such as loyalty or driver's license numbers, that match rules can use."],
+  ["H","After unification, how can you trace which source records make up a unified profile?",["Unified link objects","Setup Audit Trail","Field history","Login history"],0,"Unified link objects connect each source record to its unified profile."],
+  ["E","Marketing wants each customer's lifetime spend recalculated daily. What should you build?",["Calculated insight","Streaming insight","Formula field on a DLO","Data action"],0,"Calculated insights compute batch metrics, such as lifetime value, across unified data."],
+  ["E","Operations wants to count each customer's failed logins over the last 5 minutes, in near real time. What fits?",["Calculated insight","Streaming insight","Report","Data kit"],1,"Streaming insights aggregate engagement data over time windows in near real time."],
+  ["E","A service agent should see a customer's Data 360 purchase history right on the Contact record. What fits?",["Related list enrichment","Data space","Segment","Batch transform"],0,"Enrichments (related list and copy field) bring Data 360 data onto CRM records."],
+  ["E","An app needs a fast, pre-joined view of a profile with its recent orders for real-time personalization. What fits?",["Data graph","Waterfall segment","Data kit","Batch transform"],0,"Data graphs pre-join a profile and related data into one structure for fast lookups."],
+  ["E","A data science team wants to use a model they built in Databricks to score Data 360 profiles. What fits?",["Bring your own model in Einstein Studio (Model Builder)","Rebuild it as a formula field","Export profiles to CSV","Data spaces"],0,"Einstein Studio supports building models with no code, or connecting models from external platforms."],
+  ["E","An external analytics tool needs to query Data 360 data. Which option fits?",["Query API, or Zero Copy data sharing","Email reports","Screenshots","Data kits"],0,"Data 360 data can be read through APIs or shared with partner platforms through Zero Copy sharing."],
+  ["E","PDFs and knowledge articles need to be searchable by meaning so AI can ground answers in them. What does this use?",["A search index with vector embeddings over unstructured data","A calculated insight","A segment","A matching rule"],0,"Unstructured data is chunked and indexed, and retrievers then fetch the relevant chunks for AI."],
+  ["E","A manager wants a dashboard of segment counts and insight metrics inside Salesforce. What's the simplest option?",["Data 360 reports and dashboards","Custom Apex","Data actions","Data kits"],0,"Data 360 supports native reports and dashboards on its objects."],
+  ["A","What is a segment in Data 360?",["A data stream","A filtered group of profiles, such as Unified Individuals, defined with attribute and behavior criteria","A dashboard","A match rule"],1,"Segments group profiles by criteria, using the segment builder on unified data."],
+  ["A","What do you need to send a segment's members to an ad platform?",["An activation, with an activation target","A data kit","A reconciliation rule","A data space"],0,"Activations publish segment members, with chosen attributes and contact points, to an activation target."],
+  ["A","Each customer should get only one offer: VIP if they qualify, otherwise Regular, otherwise New. What fits?",["Waterfall segment","Nested data streams","Communication capping","Batch transform"],0,"Waterfall segments place each profile into the highest-priority segment it qualifies for."],
+  ["A","When a high-value customer's churn score goes over 80, a Slack alert and a case should be created automatically. What fits?",["A data action, or a flow triggered by Data 360","A weekly report","A data kit","A fully qualified key"],0,"Data actions and flows triggered by Data 360 react to data changes and start downstream work."],
+  ["A","Marketing doesn't want any customer getting more than 3 messages a week across campaigns. Which feature applies?",["Communication capping","Waterfall segment","Data spaces","Fuzzy matching"],0,"Communication capping limits how often an individual is contacted."],
+  ["A","Which choices decide what an activation sends?",["Activation target, segment, contact points and attributes","Match and reconciliation rules","Data space and data kit","Formula and transform"],0,"An activation pairs a segment with a target, and you pick the contact points and attributes to publish."],
+  ["A","A Salesforce flow needs to look up a customer's unified profile data during a process. What fits?",["Use Data 360 in flows (Data 360 elements and triggers)","Export data to Excel first","Use only Apex","It's not possible"],0,"Flows can read Data 360 data and be triggered by it."],
+  ["A","A segment's membership needs to refresh more often than the standard schedule for a time-sensitive campaign. What should you look at?",["Faster publish options (rapid publish, real-time segments) and their credit cost","Data kits","Reconciliation rules","Data spaces"],0,"Faster refresh is possible but spends more credits. Weigh the trade-off."],
+];
+
+const CARDS = [
+  ["S","Data 360","Formerly Data Cloud. Ingests, harmonizes and unifies customer data, then powers insights, segments, activations and AI."],
+  ["S","Credits","Data 360 is paid by consumption. Ingestion, unification, segmentation and other jobs spend credits."],
+  ["S","Grounding","Giving AI trusted context, such as Data 360 data, so answers are accurate and specific."],
+  ["T","Data space","A logical partition of data and metadata inside one Data 360 org, for example per brand or region."],
+  ["T","Data kit","A bundle of Data 360 setup (streams, mappings, insights, segments) for packaging and deployment."],
+  ["T","Data Cloud One","Lets companion Salesforce orgs use a single home Data 360 org."],
+  ["T","Data Explorer","Tool for viewing records in DLOs and DMOs, useful for troubleshooting."],
+  ["G","Data stream","A connection that brings source data into Data 360."],
+  ["G","DLO (data lake object)","Storage for ingested data, before it's mapped to the model."],
+  ["G","DSO (data source object)","Staging copy of the source data, before it lands in the DLO."],
+  ["G","Profile / Engagement / Other","Data stream categories. Engagement needs an event date-time field."],
+  ["G","Zero Copy federation","Query external data (Snowflake, Databricks, BigQuery, Redshift) where it lives, without copying it."],
+  ["G","Zero Copy sharing","Let external platforms read Data 360 data without copying it."],
+  ["G","Ingestion API","Push data from external systems, as a stream or in bulk."],
+  ["G","Web / Mobile SDK","Capture website and app engagement events."],
+  ["G","Batch data transform","Scheduled, heavy transforms: joins, aggregates, multiple steps."],
+  ["G","Streaming data transform","Near real-time, row-level transform as data arrives."],
+  ["G","Formula field (ingestion)","Cleans or derives a value at ingestion time."],
+  ["H","DMO (data model object)","Harmonized object in the Customer 360 Data Model. DLO fields are mapped to it."],
+  ["H","Individual","The DMO for a person, before unification."],
+  ["H","Contact Point objects","Email, phone, address and app contact points linked to an Individual."],
+  ["H","Party Identification","External IDs (loyalty number, license) used for matching."],
+  ["H","Fully qualified key","Key plus source qualifier, so IDs from different sources don't collide."],
+  ["H","Identity resolution ruleset","Match rules plus reconciliation rules, producing unified profiles."],
+  ["H","Match rule","Decides which records are the same person (exact, fuzzy or normalized criteria)."],
+  ["H","Reconciliation rule","Decides which value wins on the unified profile: Most Recent, Most Frequent or Source Priority."],
+  ["H","Unified Individual","The unified profile built by identity resolution."],
+  ["H","Unified link object","Links source records to their unified profile."],
+  ["E","Calculated insight","Batch metric over unified data, written in SQL or the builder, such as lifetime value."],
+  ["E","Streaming insight","Near real-time aggregate over a time window."],
+  ["E","Data graph","A pre-joined profile view (with related data) for fast, real-time lookups."],
+  ["E","Related list enrichment","Shows Data 360 related data as a list on a CRM record."],
+  ["E","Copy field enrichment","Copies Data 360 values onto CRM record fields."],
+  ["E","Einstein Studio (Model Builder)","Build predictive models with no code, or bring your own model from Databricks, SageMaker or Vertex AI."],
+  ["E","Search index","Chunks and embeds unstructured data (vectors) so AI can search it by meaning."],
+  ["E","Retriever","Fetches the relevant indexed chunks to ground a prompt or agent."],
+  ["E","Query API","Programmatic SQL-style access to Data 360 data."],
+  ["A","Segment","A filtered group of profiles built in the segment builder."],
+  ["A","Waterfall segment","Puts each profile into only its highest-priority qualifying segment."],
+  ["A","Activation target","Where segment members get published: Marketing Cloud, ad platforms, cloud storage and more."],
+  ["A","Activation","Segment + target + chosen contact points and attributes, published on a schedule."],
+  ["A","Data action","Sends an event to a target (platform event, webhook, Marketing Cloud) when data changes."],
+  ["A","Flow triggered by Data 360","A flow that runs when Data 360 records change."],
+  ["A","Communication capping","Limits how many messages an individual gets in a period."],
+];
+
+const LEVELS = [[0,"Data Rookie"],[300,"Stream Builder"],[800,"Data Modeler"],[1500,"Identity Resolver"],[2500,"Segment Strategist"],[4000,"Certified-Ready"]];
+
+// ---------- state ----------
+const LS_KEY = "d360q-state-v1";
+let state = { xp: 0, done: {}, activity: [], log: [], missed: {}, sec: {} };
+let docRef = null, saving = false, pendingSave = false;
+
+function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "null") } catch { return null } }
+function lsSet(s) { try { localStorage.setItem(LS_KEY, JSON.stringify(s)) } catch {} }
+function merge(s) { if (s && typeof s === "object") state = Object.assign({ xp: 0, done: {}, activity: [], log: [], missed: {}, sec: {} }, s) }
+
+async function save() {
+  state.log = state.log.slice(-200);
+  state.activity = state.activity.slice(-90);
+  lsSet(state);
+  if (!docRef) return;
+  if (saving) { pendingSave = true; return }
+  saving = true;
+  try { await docRef.set(JSON.parse(JSON.stringify(state))); setSync("Saved") }
+  catch (e) { setSync(e && e.code === "invalid_argument" ? "Read-only: progress kept in this browser" : "Couldn't save just now; will retry on your next answer") }
+  saving = false;
+  if (pendingSave) { pendingSave = false; save() }
+}
+function setSync(t) { document.getElementById("sync").textContent = t }
+
+function keyOf(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") }
+function todayKey() { return keyOf(new Date()) }
+function touch() { const k = todayKey(); if (!state.activity.includes(k)) state.activity.push(k) }
+function addXP(n, msg) { state.xp += n; touch(); if (msg) toast(msg); renderLedger() }
+
+function rawDay() { return Math.floor((new Date().setHours(0,0,0,0) - START.getTime()) / 864e5) + 1 }
+// Self-paced: the current quest is the first one not yet done, so working ahead (or catching up) moves it.
+function dayIndex() { for (let n = 1; n <= 30; n++) if (!state.done[n]) return n; return 30 }
+function streak() {
+  const set = new Set(state.activity); let n = 0; const d = new Date();
+  if (!set.has(todayKey())) d.setDate(d.getDate() - 1);
+  while (set.has(keyOf(d))) { n++; d.setDate(d.getDate() - 1) }
+  return n;
+}
+function profiles(xp) { const v = xp * 100; return v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1) + "K" : String(v) }
+
+// ---------- ui helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v) }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+function chip(s) { return el("span", { class: "chip sec-" + s }, SECTIONS[s].name) }
+let toastT; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 1600) }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+
+function renderLedger() {
+  $("#xp").textContent = profiles(state.xp);
+  let cur = LEVELS[0], next = null;
+  for (let i = 0; i < LEVELS.length; i++) if (state.xp >= LEVELS[i][0]) { cur = LEVELS[i]; next = LEVELS[i + 1] || null }
+  $("#lvl").textContent = cur[1] + (next ? " · next: " + next[1] : "");
+  $("#lvlbar").style.width = next ? Math.round(100 * (state.xp - cur[0]) / (next[0] - cur[0])) + "%" : "100%";
+  const r = rawDay(); const q = dayIndex(); const gap = q - Math.min(30, Math.max(1, r));
+  $("#dayn").textContent = "Day " + q;
+  $("#phase").textContent = r > 30 ? "Phase 2 · Agentforce" : gap > 0 ? gap + " day" + (gap === 1 ? "" : "s") + " ahead of calendar" : gap < 0 ? -gap + " day" + (gap === -1 ? "" : "s") + " behind calendar" : "On schedule";
+  const left = Math.max(0, Math.round((EXAM - new Date().setHours(0,0,0,0)) / 864e5));
+  $("#left").textContent = left === 0 ? (r > 30 ? "Done" : "Today") : left + " d";
+  $("#done").textContent = Object.keys(state.done).filter(k => +k <= 30).length + "/30";
+  const st = streak(); $("#streak").textContent = "Streak: " + st + " day" + (st === 1 ? "" : "s");
+}
+
+// ---------- tabs ----------
+let current = "today";
+function show(tab) {
+  current = tab;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"));
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== "p-" + tab);
+  ({ today: renderToday, map: renderMap, flash: renderFlash, quiz: renderQuizHome, match: renderMatch })[tab]();
+  try { localStorage.setItem("d360q-tab", tab) } catch {}
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+
+// ---------- today ----------
+let viewDay = null;
+function renderToday() {
+  const p = $("#p-today"); p.replaceChildren();
+  if (!viewDay && rawDay() > 30) {
+    p.append(el("div", { class: "card" }, el("span", { class: "label" }, "Phase 2 · Day " + rawDay()), el("h2", {}, "Agentforce weeks"),
+      el("p", { class: "tip" }, "Data 360 is done. Ask Claude to turn the Agentblazer path into today's quest. It will add Agentforce quests and questions to this hub."),
+      el("ul", { class: "quest-links" }, el("li", {}, el("a", { href: "https://trailhead.salesforce.com/agentblazer", target: "_blank", rel: "noopener" }, "Become an Agentblazer")))));
+    return;
+  }
+  const n = viewDay || dayIndex(); const D = DAYS[n - 1];
+  const isDone = !!state.done[n];
+  const quest = el("div", { class: "card" },
+    el("div", { class: "row" }, el("span", { class: "label" }, "Day " + n + " quest" + (viewDay && viewDay !== dayIndex() ? " (viewing)" : "")), chip(D.s)),
+    el("h2", {}, D.t),
+    D.links.length ? el("ul", { class: "quest-links" }, D.links.map(([l, u]) => el("li", {}, el("a", { href: u, target: "_blank", rel: "noopener" }, l)))) : null,
+    el("p", { class: "tip" }, D.tip),
+    D.boss || D.mock ? el("div", { class: "row" }, el("button", { class: "btn", onclick: () => { show("quiz"); startBoss() } }, D.boss ? "⚔ " + D.boss : "Start a 15-question timed round")) : null,
+    el("div", { class: "row" },
+      el("button", { class: "btn " + (isDone ? "ghost" : "primary"), onclick: () => {
+        if (state.done[n]) { delete state.done[n]; state.xp = Math.max(0, state.xp - 100); toast("Quest unmarked") }
+        else { state.done[n] = todayKey(); addXP(100, "Quest done: +10K profiles") }
+        save(); renderLedger(); renderToday();
+      } }, isDone ? "Done ✓ (undo)" : "Mark quest done +10K"),
+      el("button", { class: "btn ghost", onclick: () => show("flash") }, "10-min flashcards"),
+      viewDay && viewDay !== dayIndex() ? el("button", { class: "btn ghost", onclick: () => { viewDay = null; renderToday() } }, "Back to today") : null)
+  );
+  const bars = el("div", { class: "bars" }, Object.entries(SECTIONS).map(([k, S]) => {
+    const r = state.sec[k] || { c: 0, t: 0 }; const pct = r.t ? Math.round(100 * r.c / r.t) : null;
+    return el("div", { class: "bar" },
+      el("span", {}, S.name, el("span", { class: "muted" }, " · " + S.w + "%")),
+      el("span", { class: "pct" }, pct == null ? "—" : pct + "%"),
+      el("div", { class: "track" }, el("i", { style: "width:" + (pct || 0) + "%;background:" + (pct == null ? "transparent" : pct >= 80 ? "var(--good)" : pct >= PASS ? "var(--amber)" : "var(--bad)") })));
+  }));
+  const side = el("div", { class: "card" },
+    el("h3", {}, "Section scoreboard"),
+    el("p", { class: "muted", style: "margin:0;font-size:13px" }, "Your quiz accuracy per exam section. Pass mark is " + PASS + "%. Aim for 80% or more everywhere."),
+    bars);
+  p.append(el("div", { class: "grid2" }, quest, side));
+  p.append(el("div", { class: "card" },
+    el("h3", {}, "The pipeline you're learning"),
+    el("div", { class: "pipe" },
+      el("span", { class: "sec-G" }, "Connect"), el("i", {}, "→"), el("span", { class: "sec-G" }, "Ingest (DLO)"), el("i", {}, "→"),
+      el("span", { class: "sec-H" }, "Map (DMO)"), el("i", {}, "→"), el("span", { class: "sec-H" }, "Unify"), el("i", {}, "→"),
+      el("span", { class: "sec-E" }, "Insights & enrich"), el("i", {}, "→"), el("span", { class: "sec-A" }, "Segment"), el("i", {}, "→"), el("span", { class: "sec-A" }, "Activate & act")),
+    el("p", { class: "muted", style: "margin:0;font-size:13px" }, "Positioning and setup wrap around the whole pipeline. Every exam question sits somewhere on this line, so ask yourself where.")));
+}
+
+// ---------- map ----------
+function renderMap() {
+  const p = $("#p-map"); p.replaceChildren();
+  const today = rawDay() > 30 ? rawDay() : dayIndex();
+  const tile = (n, D, extra) => { const date = new Date(START); date.setDate(date.getDate() + n - 1);
+    return el("button", { class: "tile" + (state.done[n] ? " done" : "") + (n === today ? " today" : "") + (D.boss ? " boss" : "") + (extra || ""), style: "--c:var(--s-" + D.s + ")", onclick: () => { if (n <= 30) { viewDay = n; show("today") } else toast("Phase 2 quests get added on Day 30") }, "aria-label": "Day " + n + ": " + D.t },
+      el("span", { class: "n" }, String(n)),
+      el("span", { class: "label" }, date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })),
+      el("span", { class: "t" }, D.t)); };
+  p.append(el("div", { class: "card" }, el("h3", {}, "Phase 1 · Data 360 exam"), el("p", { class: "muted", style: "margin:0" }, "Tap a day to open its quest. ⚔ marks a boss battle, 🛠 a hands-on day in your playground. Amber outline is today."),
+    el("div", { class: "row" }, Object.keys(SECTIONS).map(chip)),
+    el("div", { class: "map" }, DAYS.map((D, i) => tile(i + 1, D)))));
+  p.append(el("div", { class: "card" }, el("h3", {}, "Phase 2 · Agentforce"), el("p", { class: "muted", style: "margin:0" }, "Two weeks of learning. Detailed quests get added on Day 30."),
+    el("div", { class: "map" }, PHASE2.map((t, i) => tile(31 + i, { s: "E", t }, " phase2")))));
+}
+
+// ---------- flashcards ----------
+let fl = { sec: "ALL", deck: [], i: 0, known: 0 };
+function newDeck() { fl.deck = shuffle(CARDS.filter(c => fl.sec === "ALL" || c[0] === fl.sec)); fl.i = 0; fl.known = 0 }
+function secPicker(val, onpick) {
+  return el("div", { class: "row" },
+    [["ALL", "All sections"], ...Object.entries(SECTIONS).map(([k, S]) => [k, S.name])].map(([k, l]) =>
+      el("button", { class: "btn " + (val === k ? "primary" : "ghost"), style: "padding:5px 10px;font-size:13px", onclick: () => onpick(k) }, l)));
+}
+function renderFlash() {
+  if (!fl.deck.length) newDeck();
+  const p = $("#p-flash"); p.replaceChildren();
+  p.append(secPicker(fl.sec, k => { fl.sec = k; newDeck(); renderFlash() }));
+  if (fl.i >= fl.deck.length) {
+    p.append(el("div", { class: "card" }, el("h2", {}, "Deck cleared"), el("p", {}, "You knew " + fl.known + " of " + fl.deck.length + " cards."), el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => { newDeck(); renderFlash() } }, "Shuffle again"))));
+    return;
+  }
+  const c = fl.deck[fl.i];
+  const card = el("div", { class: "flash", tabindex: "0", role: "button", "aria-label": "Flip card", onclick: () => card.classList.toggle("flipped"), onkeydown: e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); card.classList.toggle("flipped") } } },
+    el("div", { class: "flash-inner" },
+      el("div", { class: "face" }, chip(c[0]), el("div", { class: "term" }, c[1]), el("div", { class: "label" }, "Tap to flip")),
+      el("div", { class: "face back" }, el("div", { class: "label" }, c[1]), el("div", { class: "def" }, c[2]))));
+  const next = (k) => { if (k) { fl.known++; addXP(2) } fl.i++; save(); renderFlash() };
+  p.append(el("div", { class: "card" },
+    el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "label" }, "Card " + (fl.i + 1) + " / " + fl.deck.length), el("span", { class: "label" }, "Known: " + fl.known)),
+    card,
+    el("div", { class: "row" }, el("button", { class: "btn", onclick: () => next(false) }, "Still learning"), el("button", { class: "btn primary", onclick: () => next(true) }, "Got it +200"))));
+}
+
+// ---------- quiz ----------
+let qz = null, timerT = null;
+function renderQuizHome() {
+  if (qz && !qz.finished) return renderQuestion();
+  const p = $("#p-quiz"); p.replaceChildren();
+  const missedIds = Object.keys(state.missed).filter(k => state.missed[k] > 0).map(Number);
+  p.append(el("div", { class: "grid2" },
+    el("div", { class: "card" },
+      el("h3", {}, "Practice quiz"),
+      el("p", { class: "muted", style: "margin:0" }, "8 questions, with the answer explained right away. +1K profiles per right answer."),
+      secPicker(null, k => startQuiz(k === "ALL" ? null : k, 8)),
+      missedIds.length ? el("div", { class: "row" }, el("button", { class: "btn", onclick: () => startQuiz(null, Math.min(10, missedIds.length), missedIds) }, "Retry my " + missedIds.length + " missed question" + (missedIds.length === 1 ? "" : "s"))) : null),
+    el("div", { class: "card" },
+      el("h3", {}, "⚔ Boss battle"),
+      el("p", { style: "margin:0" }, "15 questions from every section, at exam pace: 26 minutes (1 min 45 s each). Explanations come at the end, in the job log. Pass (" + PASS + "%) for double points."),
+      el("div", { class: "row" }, el("button", { class: "btn primary", onclick: startBoss }, "Start boss battle")))));
+  p.append(el("p", { class: "muted", style: "font-size:13px;margin:0" }, "These are practice questions written from the official exam outline. They are not real exam questions. Claude adds harder scenario questions as you reach each section."));
+}
+function startQuiz(sec, n, ids) {
+  const pool = QS.map((q, i) => i).filter(i => ids ? ids.includes(i) : !sec || QS[i][0] === sec);
+  qz = { mode: "practice", items: shuffle(pool).slice(0, n), i: 0, answers: [], order: [], finished: false, sec };
+  renderQuestion();
+}
+function startBoss() {
+  const per = { S: 2, T: 2, G: 3, H: 3, E: 2, A: 3 }; let items = [];
+  for (const [s, k] of Object.entries(per)) items = items.concat(shuffle(QS.map((q, i) => i).filter(i => QS[i][0] === s)).slice(0, k));
+  qz = { mode: "boss", items: shuffle(items), i: 0, answers: [], order: [], finished: false, ends: Date.now() + items.length * 105 * 1000 };
+  clearInterval(timerT); timerT = setInterval(tick, 1000);
+  renderQuestion();
+}
+function tick() {
+  if (!qz || qz.mode !== "boss" || qz.finished) { clearInterval(timerT); return }
+  const t = $("#timer"); const left = Math.max(0, Math.round((qz.ends - Date.now()) / 1000));
+  if (t) { t.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); t.classList.toggle("low", left < 120) }
+  if (left <= 0) finishQuiz();
+}
+function renderQuestion() {
+  const p = $("#p-quiz"); p.replaceChildren();
+  const qi = qz.items[qz.i]; const [s, text, opts, ans, why] = QS[qi];
+  const answered = qz.answers[qz.i] != null;
+  if (!qz.order[qz.i]) qz.order[qz.i] = shuffle(opts.map((_, i) => i));
+  const card = el("div", { class: "card" },
+    el("div", { class: "row", style: "justify-content:space-between" },
+      el("div", { class: "row" }, el("span", { class: "label" }, (qz.mode === "boss" ? "Boss · " : "") + "Q" + (qz.i + 1) + " / " + qz.items.length), chip(s)),
+      qz.mode === "boss" ? el("span", { class: "timer", id: "timer" }, "") : null),
+    el("div", { class: "q-text" }, text),
+    el("div", { class: "opts" }, qz.order[qz.i].map((oi, pos) => {
+      const b = el("button", { class: "opt", onclick: () => choose(oi) }, el("span", { class: "k" }, "ABCD"[pos]), el("span", {}, opts[oi]));
+      if (answered && qz.mode === "practice") { b.disabled = true; if (oi === ans) b.classList.add("right"); else if (oi === qz.answers[qz.i]) b.classList.add("wrong") }
+      return b;
+    })));
+  if (answered && qz.mode === "practice") {
+    const ok = qz.answers[qz.i] === ans;
+    card.append(el("div", { class: "why" }, el("b", { style: "color:var(--" + (ok ? "good" : "bad") + ")" }, ok ? "Matched! " : "No match. "), why),
+      el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => { qz.i++; qz.i >= qz.items.length ? finishQuiz() : renderQuestion() } }, qz.i + 1 >= qz.items.length ? "Run the job log" : "Next question")));
+  }
+  card.append(el("div", { class: "row" }, el("button", { class: "btn ghost", style: "font-size:13px", onclick: () => { qz = null; clearInterval(timerT); renderQuizHome() } }, "Quit")));
+  p.append(card);
+  if (qz.mode === "boss") tick();
+}
+function choose(oi) {
+  if (qz.answers[qz.i] != null) return;
+  qz.answers[qz.i] = oi;
+  if (qz.mode === "boss") { qz.i++; qz.i >= qz.items.length ? finishQuiz() : renderQuestion() } else renderQuestion();
+}
+function finishQuiz() {
+  clearInterval(timerT); qz.finished = true;
+  let right = 0;
+  qz.items.forEach((qi, k) => {
+    const s = QS[qi][0]; const ok = qz.answers[k] === QS[qi][3];
+    state.sec[s] = state.sec[s] || { c: 0, t: 0 }; state.sec[s].t++; if (ok) { state.sec[s].c++; right++ }
+    state.missed[qi] = ok ? 0 : (state.missed[qi] || 0) + 1;
+  });
+  const pct = Math.round(100 * right / qz.items.length); const win = pct >= PASS;
+  const earned = right * 10 * (qz.mode === "boss" && win ? 2 : 1);
+  state.log.push({ at: new Date().toISOString(), mode: qz.mode, sec: qz.sec || "ALL", right, total: qz.items.length });
+  addXP(earned); save();
+  const p = $("#p-quiz"); p.replaceChildren();
+  const lg = el("div", { class: "log", role: "region", "aria-label": "Quiz results" },
+    el("div", { class: "hd" }, el("span", {}, "Identity resolution job · " + (qz.mode === "boss" ? "boss battle" : "practice")), el("span", {}, new Date().toLocaleDateString())),
+    el("div", { class: "hr" }),
+    qz.items.map((qi, k) => { const ok = qz.answers[k] === QS[qi][3]; return el("div", { class: "ln" }, el("span", {}, (k + 1) + ". " + QS[qi][1]), el("span", { style: "color:var(--" + (ok ? "good" : "bad") + ")" }, ok ? "MATCH" : qz.answers[k] == null ? "SKIP" : "MISS")) }),
+    el("div", { class: "hr" }),
+    el("div", { class: "ln big" }, el("span", {}, "Match rate"), el("span", {}, right + "/" + qz.items.length + " · " + pct + "%")),
+    el("div", { class: "ln" }, el("span", {}, "Profiles unified" + (qz.mode === "boss" && win ? " (2× boss bonus)" : "")), el("span", {}, "+" + profiles(earned))),
+    el("div", { class: "ln" }, el("span", {}, "Pass mark"), el("span", {}, PASS + "%")),
+    el("div", { class: "stamp", style: "color:var(--" + (win ? "good" : "bad") + ")" }, win ? "UNIFIED" : "DUPLICATES"),
+    el("div", { class: "muted", style: "text-align:center" }, win ? "Clean profiles. Keep the streak going." : "Review the misses below, then run it again."));
+  const misses = qz.items.map((qi, k) => [qi, k]).filter(([qi, k]) => qz.answers[k] !== QS[qi][3]);
+  const review = misses.length ? el("div", { class: "card" }, el("h3", {}, "Review your misses"),
+    misses.map(([qi]) => el("div", { class: "why" }, el("div", { style: "font-weight:700" }, QS[qi][1]), el("div", {}, "Answer: ", el("b", {}, QS[qi][2][QS[qi][3]])), el("div", { class: "muted" }, QS[qi][4])))) : null;
+  p.append(lg, review, el("div", { class: "row", style: "justify-content:center" },
+    el("button", { class: "btn primary", onclick: () => { qz = null; renderQuizHome() } }, "Back to quizzes")));
+}
+
+// ---------- match ----------
+let mt = null;
+function newMatch() {
+  const pick = shuffle(CARDS).slice(0, 6);
+  mt = { pairs: pick, left: shuffle(pick.map((c, i) => i)), right: shuffle(pick.map((c, i) => i)), sel: null, ok: new Set(), misses: 0, t0: Date.now() };
+}
+function renderMatch() {
+  if (!mt) newMatch();
+  const p = $("#p-match"); p.replaceChildren();
+  if (mt.ok.size === mt.pairs.length) {
+    const secs = Math.round((Date.now() - mt.t0) / 1000);
+    p.append(el("div", { class: "card" }, el("h2", {}, "All 6 resolved"), el("p", {}, "6 pairs in " + secs + " s with " + mt.misses + " miss" + (mt.misses === 1 ? "" : "es") + "."),
+      el("div", { class: "row" }, el("button", { class: "btn primary", onclick: () => { newMatch(); renderMatch() } }, "Play again"))));
+    return;
+  }
+  const L = el("div", { class: "col" }, mt.left.map(i => el("button", { class: "mi term" + (mt.ok.has(i) ? " ok" : "") + (mt.sel === i ? " sel" : ""), disabled: mt.ok.has(i), onclick: () => { mt.sel = i; renderMatch() } }, mt.pairs[i][1])));
+  const R = el("div", { class: "col" }, mt.right.map(i => el("button", { class: "mi" + (mt.ok.has(i) ? " ok" : ""), disabled: mt.ok.has(i), onclick: (e) => {
+    if (mt.sel == null) { toast("Pick a term on the left first"); return }
+    if (mt.sel === i) { mt.ok.add(i); mt.sel = null; if (mt.ok.size === mt.pairs.length) { addXP(30, "Round cleared: +3K profiles"); save() } renderMatch() }
+    else { mt.misses++; e.currentTarget.classList.remove("shake"); void e.currentTarget.offsetWidth; e.currentTarget.classList.add("shake") }
+  } }, mt.pairs[i][2])));
+  p.append(el("div", { class: "card" },
+    el("div", { class: "row", style: "justify-content:space-between" }, el("h3", {}, "Identity resolution: match each term to its job"), el("span", { class: "label" }, mt.ok.size + "/6 matched · misses " + mt.misses)),
+    el("p", { class: "muted", style: "margin:0" }, "Pick a term, then the description that fits. Clear all 6 for +3K profiles."),
+    el("div", { class: "match" }, L, R)));
+}
+
+// ---------- boot ----------
+merge(lsGet());
+renderLedger();
+let startTab = "today"; try { startTab = localStorage.getItem("d360q-tab") || "today" } catch {}
+show(["today","map","flash","quiz","match"].includes(startTab) ? startTab : "today");
+
+(async () => {
+  if (!window.claude || !window.claude.use) return;
+  const db = await window.claude.use("db");
+  if (!db) return;
+  docRef = db.doc("progress/state");
+  try {
+    const snap = await docRef.get();
+    if (snap.exists) { const local = state; merge(JSON.parse(JSON.stringify(snap.data()))); if ((local.xp || 0) > (state.xp || 0)) { merge(local); save() } }
+    setSync("Progress synced");
+    renderLedger(); show(current);
+  } catch (e) { setSync("Saving: this browser only") }
+})();
+</script>

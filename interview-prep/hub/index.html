@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Revision Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lead's revision datasheet, dense and exact
+   IDEA an engineering datasheet: one sheet per topic, every branch a numbered panel
+   PICTURE the pattern picker strip (6 integration patterns by timing) above the full branch tree
+   COLOUR white ground, cobalt title strip, pale cobalt panels, orange for interview lines and traps
+   TYPE Space Grotesk headings + Inter text
+   LAYOUT title strip with day tabs; pattern strip full width; tree as balanced columns; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d1020,#e8ebf7);--mute:light-dark(#4a5170,#a3aac6);--co:#1240e0;--pale:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dcf5,#263056);--or:light-dark(#c2410c,#ff8a4c);--orbg:light-dark(#fff3ec,#2a1a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.strip{background:var(--co);color:#fff;padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;text-wrap:balance}
+.sub{margin:6px 0 0;color:#dfe6ff;max-width:62ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:8px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.btn[aria-pressed=true]{background:#fff;color:var(--co)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,.leaf:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#q{font:16px Inter,sans-serif;min-height:40px;padding:8px 12px;border-radius:8px;border:0;width:min(260px,100%);color:#0d1020;background:#fff}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:22px}
+.tab{flex:none;font:600 14px Inter,sans-serif;padding:10px 14px;border:0;border-radius:8px 8px 0 0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab small{display:block;font-weight:500;opacity:.75;font-size:12px}
+.pat h2{font-size:22px;margin-bottom:4px}
+.lede{color:var(--mute);margin:0 0 14px;max-width:75ch}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.pc{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pc h3{font-size:16px}
+.when{font-size:13px;color:var(--mute)}
+.pill{align-self:flex-start;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:var(--co);color:#fff}
+.pill.a{background:var(--or)}
+.pc .use{font-size:13.5px}
+.tree{columns:3 340px;column-gap:16px;padding-top:0}
+.br{break-inside:avoid;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.br>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:baseline;padding:12px 14px;background:var(--pale)}
+.br>summary::-webkit-details-marker{display:none}
+.no{font:700 13px "Space Grotesk",sans-serif;color:#fff;background:var(--co);border-radius:6px;padding:1px 7px;flex:none}
+.br h3{font-size:17px;line-height:1.2}
+.gist{display:block;font:400 13px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-top:2px}
+.ok{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:0 14px 14px;cursor:pointer}
+.ok input{width:18px;height:18px;accent-color:var(--co)}
+ul{list-style:none;margin:0;padding:6px 14px 10px}
+.leaf{padding:7px 0;border-bottom:1px dashed var(--line);cursor:default}
+.leaf:last-child{border-bottom:0}
+.leaf b{font-weight:600}
+.leaf .d{color:var(--ink);opacity:.86}
+.leaf.trap b::before{content:"Trap: ";color:var(--or)}
+.say{margin:0 14px 14px;padding:10px 12px;border-radius:8px;background:var(--orbg);border-left:3px solid var(--or);font-size:14px}
+.say b{color:var(--or)}
+body.recall .leaf .d{filter:blur(5px);opacity:.5;transition:filter .15s}
+body.recall .leaf{cursor:pointer}
+body.recall .leaf.show .d{filter:none;opacity:.86}
+mark{background:#ffe066;color:#000;border-radius:3px}
+.hide{display:none}
+.soon{max-width:70ch}
+.soon h2{font-size:28px;margin-bottom:8px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:#dfe6ff}
+.bar{width:160px;height:8px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.tree{columns:1}}
+</style>
+</head>
+<body>
+<header class="band strip">
+  <div class="top">
+    <div>
+      <h1 id="title">Salesforce Integration</h1>
+      <p class="sub" id="sub">Everything a Lead / Senior Consultant gets asked on integration, on one sheet.</p>
+      <div class="prog"><div class="bar"><i id="pb"></i></div><span id="pt">0 of 0 branches confident</span></div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Filter, e.g. JWT, CDC, 120s" aria-label="Filter the tree">
+      <button class="btn" id="rc" aria-pressed="false">Recall mode</button>
+      <button class="btn" id="tg">Collapse all</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Revision days"></nav>
+</header>
+<main id="main"></main>
+<footer class="band foot">Recall mode blurs the details: say the answer out loud, then tap a line to check. Ticks are saved in this browser only.</footer>
+<script>
+{
+const T={
+integration:{day:1,name:"Integration",title:"Salesforce Integration",sub:"Everything a Lead / Senior Consultant gets asked on integration, on one sheet. Start with the pattern strip, then work through the tree.",
+patterns:[
+["Request & Reply","Sync","User waits for the answer","Apex callout from LWC/Apex, Flow HTTP Callout, External Services, Continuation for slow APIs"],
+["Fire & Forget","Async","Send it; the remote system acks, processes later","Platform Events, Outbound Message, Queueable callout, @future(callout=true)"],
+["Batch Data Sync","Async","Large volumes on a schedule","Bulk API 2.0, ETL / MuleSoft, CDC for deltas, Batch Apex callouts"],
+["Remote Call-In","Sync or async","External system creates/reads SF data","REST, SOAP, Composite, Bulk, Apex REST/SOAP services, Pub/Sub API"],
+["UI Update on Data Change","Async","Screen refreshes when data changes","Platform Events / CDC + lightning/empApi in LWC, Pub/Sub API"],
+["Data Virtualization","Sync","Show external data without storing it","Salesforce Connect: OData 2.0/4.0, cross-org, custom Apex adapter; External Objects (__x)"]],
+tree:[
+{t:"Inbound: Salesforce APIs",g:"How outside systems talk to Salesforce",k:[
+["REST API","JSON over HTTP, /services/data/vXX.X/. CRUD on sObjects, query, search. Default choice for web and mobile."],
+["SOAP API","XML + WSDL. Enterprise WSDL is strongly typed for one org; Partner WSDL is loosely typed and works for any org."],
+["Composite API","Several subrequests in one call (up to 25), can chain results with referenceId, allOrNone rollback. Saves API calls and round trips."],
+["Composite variants","Composite Batch: 25 independent subrequests. sObject Tree: parent and children in one go (200 records). sObject Collections: up to 200 records of a type."],
+["Bulk API 2.0","Async CSV jobs for large data (rule of thumb > 2,000 records). Salesforce chunks for you. Use for loads, migrations and nightly syncs."],
+["GraphQL API","One request, only the fields you need, across related objects. Also usable in LWC through the graphql wire adapter."],
+["Pub/Sub API","gRPC + HTTP/2. Publish and subscribe to Platform Events and CDC with Avro payloads. Replaces CometD for new external subscribers."],
+["Apex REST service","@RestResource(urlMapping='/orders/*') on a global class with @HttpGet/@HttpPost etc.; read RestContext.request. Use when one call must run custom logic."],
+["Apex SOAP service","global class with webservice methods; generates a WSDL. Mostly legacy or partner-driven."],
+["Other APIs","Metadata API (deploy config), Tooling API (dev tools, smaller metadata), UI API (layouts plus data, used by LWC)."],
+["API request limit","Org-wide daily limit on a rolling 24h, based on edition and licences. Watch it in System Overview or the /limits resource.",1],
+["Long-running requests","Only 25 concurrent API requests running longer than 20s are allowed in production. Slow queries from middleware can block others.",1]],
+say:"I pick the API by volume and shape: REST or Composite for transactional, Bulk 2.0 for volume, Pub/Sub for events, and Apex REST only when the caller needs custom logic in one transaction."},
+{t:"Outbound: Apex callouts",g:"Salesforce calling the world",k:[
+["Core classes","Http, HttpRequest, HttpResponse. Endpoint should be callout:MyNamedCred/path, not a hard-coded URL."],
+["Timeouts","Default 10s per callout, max 120s. Total callout time in one transaction is 120s."],
+["Callouts per transaction","Up to 100."],
+["Callout after DML","Not allowed in the same transaction (uncommitted work pending). Do the callout first, or move it to async.",1],
+["Callouts from triggers","Not allowed synchronously. Use Queueable with Database.AllowsCallouts (preferred) or @future(callout=true).",1],
+["Queueable vs @future","Queueable takes sObjects and complex types, returns a job Id, can chain, supports Finalizers for retry/logging. @future takes primitives only."],
+["Continuation","Long callouts from LWC/Aura via an @AuraEnabled(continuation=true) method. Frees the app server thread; up to 3 callouts in one continuation."],
+["SOAP callouts","WSDL2Apex generates stub classes from the partner's WSDL."],
+["Heap and payload","6 MB heap sync, 12 MB async. Big responses need paging or async."],
+["Testing callouts","Tests cannot make real callouts. Test.setMock with HttpCalloutMock, StaticResourceCalloutMock, MultiStaticResourceCalloutMock, or WebServiceMock for SOAP.",1],
+["No-code options","Flow HTTP Callout action (point it at a Named Credential). External Services: import an OpenAPI spec and get invocable actions for Flow."]],
+say:"For anything triggered by a record save I make the callout async through a Queueable with a Finalizer, so the user's save never depends on the other system being up."},
+{t:"Authentication & security",g:"Who is calling, and with what rights",k:[
+["Named Credential","Endpoint plus auth in one place, so no secrets in code and no Remote Site Setting needed. Switching endpoints between sandboxes needs no code change."],
+["New model","External Credential (auth protocol and principals) + Named Credential (URL). Users get access to the principal through a permission set. Legacy Named Credentials still work."],
+["OAuth: JWT Bearer","Server to server with a certificate, no user login, user pre-authorised. Best for middleware calling Salesforce and Salesforce calling Salesforce."],
+["OAuth: Client Credentials","System to system, the app runs as a chosen integration user. Simple setup, no certificate."],
+["OAuth: Web Server","Authorization code flow (with PKCE) for apps where a real user logs in. Gives a refresh token."],
+["OAuth: others","Refresh Token, Device flow (TVs, CLI), SAML Bearer, User-Agent (browser apps, being phased out). Username-Password flow: avoid, blocked by default in new orgs.",1],
+["Connected App / External Client App","Defines the OAuth client: consumer key, scopes, policies, IP relaxation. External Client Apps are the newer, packageable model Salesforce now recommends."],
+["Integration user","Salesforce Integration user licence with the Minimum Access - API Only Integrations profile, plus least-privilege permission sets. One user per integration for auditing."],
+["Inbound hardening","IP restrictions, Login IP ranges on the profile, mutual TLS, short session timeout, field-level security on the integration user."],
+["Browser calls","An LWC calling an external API from the browser needs a CSP Trusted Site. Prefer going through Apex so secrets stay on the server.",1],
+["Auth Provider","Lets Salesforce log in to or get tokens from Google, Azure AD etc. Used with Named Credentials for per-user OAuth."]],
+say:"No secrets in code: Named Credentials outbound, JWT or Client Credentials inbound, a dedicated API-only integration user with least privilege, and one Connected App per integration."},
+{t:"Event-driven architecture",g:"Publish once, many systems react",k:[
+["Platform Events","Custom event messages (__e). Publish from Apex (EventBus.publish), Flow, or APIs. Subscribe with Apex triggers, Flow, LWC empApi, Pub/Sub API."],
+["Publish behaviour","Publish After Commit: only sent if the transaction commits. Publish Immediately: sent even if it rolls back, useful for error logs.",1],
+["PE Apex trigger","after insert only, runs as the Automated Process user, batches up to 2,000 events. Use setResumeCheckpoint and EventBus.RetryableException to retry."],
+["Retention and replay","Events kept 72 hours. Subscribers resume from a ReplayId after downtime."],
+["Change Data Capture","Salesforce publishes create/update/delete/undelete events for selected objects. Header gives changeType, changedFields, transactionKey. Ideal for keeping an external copy in sync."],
+["CDC vs Platform Event","CDC: automatic, record-shaped, no code to publish. PE: custom business event you design and publish, e.g. Order_Activated__e."],
+["Outbound Messages","Declarative SOAP message with record fields, retried for up to 24 hours. Old but reliable; needs a SOAP listener."],
+["Legacy streaming","PushTopic and Generic Streaming are legacy; use CDC and Platform Events for new work.",1],
+["Event Relay","Sends Platform Events and CDC straight to Amazon EventBridge without middleware."],
+["Allocations","Hourly publish limits and daily delivery limits for external subscribers. Plan for them in high-volume designs."]],
+say:"I use CDC when the outside world needs to mirror our data, and a Platform Event when it needs to react to a business moment like 'order activated'."},
+{t:"Middleware & architecture",g:"When point-to-point is not enough",k:[
+["Point-to-point","Fast for 1 to 2 systems. Breaks down as connections multiply: every change touches many places."],
+["Hub and spoke / ESB","A central layer handles routing, transformation, retries and queues. Systems change without touching Salesforce."],
+["When to add middleware","Many systems, heavy transformation, orchestration across steps, guaranteed delivery, or high volume."],
+["MuleSoft API-led","System APIs (unlock back ends), Process APIs (business logic, orchestration), Experience APIs (shape for each channel). Reuse instead of rebuild."],
+["Other tools","Boomi, Informatica, Jitterbit for ETL/iPaaS; Data Loader for one-off loads; Heroku Connect for Postgres sync."],
+["System of record","Decide per object and even per field who owns the truth. Most sync bugs start here."],
+["Sync vs async choice","Sync only when the user must see the answer now. Everything else async, so a slow partner never slows Salesforce."],
+["Data 360","Zero Copy connectors (Snowflake, Databricks, BigQuery) read data in place; ingestion APIs bring data in for unified profiles."]],
+say:"Point-to-point is fine for one partner; once I see three or more systems or orchestration across steps, I put MuleSoft or another middleware in the middle."},
+{t:"Error handling & reliability",g:"What happens when it fails at 2 a.m.",k:[
+["Retry","Retry with exponential backoff for timeouts and 5xx. Do not retry 4xx validation errors; log and alert."],
+["Idempotency","Calls must be safe to repeat. Upsert on an External ID, or send an idempotency key so a retry never creates duplicates."],
+["Partial success","Database.insert(list, false) and check SaveResult; allOrNone=false in Composite and Collections."],
+["Logging","A custom Integration_Log__c object, or a Platform Event published immediately so the log survives a rollback. Store the correlation Id, request, response and status."],
+["Queueable Finalizer","Runs after a Queueable finishes or fails; re-enqueue for retry or write the error log."],
+["Dead letter","After N failed retries, park the message for manual review instead of looping forever."],
+["Record locks","UNABLE_TO_LOCK_ROW in parallel bulk loads: sort children by parent Id, smaller batches, or serial mode.",1],
+["Monitoring","API usage, Event Monitoring, Apex exception emails, middleware dashboards. Alert on failure counts, not single errors."],
+["Circuit breaker","After repeated failures, stop calling the partner for a while (flag in Custom Metadata) instead of hammering it."]],
+say:"Every integration I design has four things: idempotent writes on External IDs, retry with backoff, a log with correlation IDs, and someone alerted when errors pile up."},
+{t:"Data sync & volume",g:"Keeping two systems in step",k:[
+["External ID","Indexed unique field holding the other system's key. Enables upsert and relating records without Salesforce Ids."],
+["Delta sync","Only send what changed: SystemModstamp filters, getUpdated()/getDeleted() APIs, or CDC."],
+["Bi-directional loops","A update in A goes to B, B sends it back, repeat. Stop it by skipping changes made by the integration user, or with a source flag.",1],
+["Conflict rules","Last write wins, system-of-record wins, or field-level ownership. Agree it with the business before build."],
+["Bulk vs REST","Under a few thousand records: REST or Composite. Above that: Bulk API 2.0."],
+["Large data volumes","Selective queries on indexed fields, skinny tables, avoid data skew (one parent with > 10,000 children)."],
+["Deletes","Hard deletes in the source need a plan: CDC delete events, getDeleted(), or a soft-delete flag."]],
+say:"Before building a sync I agree three things with the business: the system of record per field, the conflict rule, and how deletes flow."},
+{t:"Limits to quote",g:"Numbers interviewers like to hear",k:[
+["Callouts","100 per transaction, 120s max each, 10s default, 120s total per transaction."],
+["Async","50 @future calls per transaction; 50 Queueable jobs from a synchronous transaction, 1 child job from a Queueable."],
+["Heap","6 MB sync, 12 MB async."],
+["Composite","25 subrequests. sObject Collections and sObject Tree: 200 records."],
+["Events","72 hour retention for Platform Events and CDC; Apex PE triggers get batches of up to 2,000."],
+["Long-running","25 concurrent API requests over 20s in production."],
+["Continuation","Up to 3 callouts per continuation, 120s timeout."]],
+say:"I quote limits to explain design choices, for example 'callouts after DML aren't allowed, so the sync runs in a Queueable'."},
+{t:"Your resume: integration stories",g:"Have these ready, they will ask",k:[
+["Telus: telecom orders","Product and order lifecycle, MACD, cart: be ready to explain how orders flow from Salesforce to billing / OSS-BSS systems and how failures are handled."],
+["OmniStudio integrations","Integration Procedures run server-side with HTTP Actions, DataRaptors/Data Mappers and caching; called from OmniScripts and FlexCards."],
+["CRMA real-time sync","Marketing metrics from social platforms via recipes, dataflows and LWC: explain the data path, schedule and refresh."],
+["Google Calendar sync","Personal project: OAuth with Google, Named Credential / Auth Provider, sync direction, how you avoid duplicate events."],
+["Bulk file uploader","Custom .xls/.csv uploader keeping relationships: External IDs, ordering parents before children, partial success and error reporting."],
+["Salesforce support role","Splunk and Argus investigations: how you traced integration failures in production."]],
+say:"Tell each story as Situation, the design choice, the trade-off you made, and the result with a number."}]},
+apex:{day:2,name:"Apex & async"},
+lwc:{day:3,name:"LWC & performance"},
+security:{day:4,name:"Security & data model"},
+omni:{day:5,name:"OmniStudio & Industries"},
+arch:{day:6,name:"Architecture & DevOps"},
+lead:{day:7,name:"Lead round & AI"}};
+
+const KEY="irm-v1";
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let cur="integration";
+
+$("tabs").innerHTML=Object.entries(T).map(([id,v])=>`<button class="tab" role="tab" id="t-${id}" data-id="${id}">Day ${v.day}<small>${esc(v.name)}</small></button>`).join("");
+
+function render(){
+  const v=T[cur];
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===cur));
+  $("title").textContent=v.title||v.name;
+  if(!v.tree){
+    $("sub").textContent="Unlocks on Day "+v.day+".";
+    $("main").innerHTML=`<section class="band soon"><h2>${esc(v.name)} map comes on Day ${v.day}</h2><p class="lede">Each day gets the same treatment: this one-sheet tree, then questions from easy to hard, then scenarios.</p></section>`;
+    prog();return;
+  }
+  $("sub").textContent=v.sub;
+  const pats=v.patterns?`<section class="band pat"><h2>Pick the pattern first</h2><p class="lede">Every integration question starts here: does the user wait, how much data, who starts it?</p><div class="pgrid">${v.patterns.map(p=>`<div class="pc"><h3>${esc(p[0])}</h3><span class="pill ${p[1]==="Sync"?"":"a"}">${esc(p[1])}</span><span class="when">${esc(p[2])}</span><span class="use">${esc(p[3])}</span></div>`).join("")}</div></section>`:"";
+  const tree=`<section class="band tree" id="tree">${v.tree.map((b,i)=>{const id=cur+"-"+i;return `<details class="br" open data-b="${id}"><summary><span class="no">${i+1}</span><h3>${esc(b.t)}<span class="gist">${esc(b.g)}</span></h3></summary><ul>${b.k.map(l=>`<li class="leaf${l[2]?" trap":""}" tabindex="0"><b>${esc(l[0])}</b> <span class="d">${esc(l[1])}</span></li>`).join("")}</ul><p class="say"><b>Say it like a lead: </b>${esc(b.say)}</p><label class="ok"><input type="checkbox" data-ok="${id}" ${saved[id]?"checked":""}> I can explain this branch without looking</label></details>`}).join("")}</section>`;
+  $("main").innerHTML=pats+tree;
+  filter();prog();
+}
+function prog(){
+  const v=T[cur],n=v.tree?v.tree.length:0,d=v.tree?v.tree.filter((_,i)=>saved[cur+"-"+i]).length:0;
+  $("pb").style.width=n?(d/n*100)+"%":"0";
+  $("pt").textContent=n?`${d} of ${n} branches confident`:"Not started";
+}
+function filter(){
+  const q=$("q").value.trim().toLowerCase();
+  document.querySelectorAll(".br").forEach(br=>{
+    let hits=0;
+    br.querySelectorAll(".leaf").forEach(li=>{
+      const b=li.querySelector("b"),d=li.querySelector(".d");
+      b.innerHTML=esc(b.textContent);d.innerHTML=esc(d.textContent);
+      const m=!q||li.textContent.toLowerCase().includes(q);
+      li.classList.toggle("hide",!m);
+      if(m&&q){hits++;for(const el of [b,d]){const t=el.textContent,ix=t.toLowerCase().indexOf(q);if(ix>-1)el.innerHTML=esc(t.slice(0,ix))+"<mark>"+esc(t.slice(ix,ix+q.length))+"</mark>"+esc(t.slice(ix+q.length))}}
+    });
+    const title=br.querySelector("summary").textContent.toLowerCase().includes(q);
+    if(q&&title)br.querySelectorAll(".leaf").forEach(li=>li.classList.remove("hide"));
+    br.classList.toggle("hide",!!q&&!hits&&!title);
+    if(q)br.open=true;
+  });
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;cur=b.dataset.id;location.hash=cur;render()});
+$("main").addEventListener("change",e=>{const id=e.target.dataset.ok;if(!id)return;saved[id]=e.target.checked;store();prog()});
+$("main").addEventListener("click",e=>{const li=e.target.closest(".leaf");if(li&&document.body.classList.contains("recall"))li.classList.toggle("show")});
+$("main").addEventListener("keydown",e=>{const li=e.target.closest(".leaf");if(li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();li.classList.toggle("show")}});
+$("q").addEventListener("input",filter);
+$("rc").addEventListener("click",()=>{const on=document.body.classList.toggle("recall");$("rc").setAttribute("aria-pressed",on);document.querySelectorAll(".leaf.show").forEach(l=>l.classList.remove("show"))});
+let open=true;
+$("tg").addEventListener("click",()=>{open=!open;document.querySelectorAll(".br").forEach(b=>b.open=open);$("tg").textContent=open?"Collapse all":"Expand all"});
+const fromHash=()=>{const h=location.hash.slice(1);if(T[h]){cur=h;render()}};
+window.addEventListener("hashchange",fromHash);
+if(T[location.hash.slice(1)])cur=location.hash.slice(1);
+render();
+}
+</script>
+</body>
+</html>
