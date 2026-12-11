@@ -10,3 +10,6 @@
 | 5 | 2026-12-02 | Data governance + data spaces | Day 5 check 6/6 (100%), including the bonus retry on Marketing Admin | — |
 | 6 | 2026-12-02 | Data Cloud One, data kits, AgentExchange; asked which user a chatbot runs as | Day 6 check 6/6 (100%) | — |
 | 7 | 2026-12-02 | Connectors and Integrations; stream categories; Ingestion API modes | Day 7 check 6/7 (86%); Q6 answered AB (single answer was B, Web SDK) | Web SDK vs B2C Commerce connector |
+| 8 | 2026-12-10 | Hands-on playground skipped (theory first) | — | — |
+| 9–21 | 2026-12-11 | Finished all reading: Zero Copy, transforms, data model, identity, insights, enrichments, graphs, reports, ML, segmentation, activation, Agentforce + Data 360. Hands-on dropped for good; moving to question practice | — | — |
+| Diag | 2026-12-11 | Diagnostic on G (rest), H, E, A | 19/20 (95%); Q19 wrong (picked communication capping preview; segment population count was right) | Checking segment size before publishing |

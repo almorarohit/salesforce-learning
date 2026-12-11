@@ -59,7 +59,7 @@ Once a week (Days 3, 10, 17, 24) there's a **Boss Battle**: a timed quiz at exam
 | 5 | Wed 12-02 | **Data Governance Strategies** + **Data Spaces: Quick Look** | T |
 | 6 | Thu 12-03 | **Data Cloud One** + **Packaging and Data Kits** + **Solutions on AgentExchange** | T |
 | 7 | Fri 12-04 | **Connectors and Integrations** | G |
-| 8 | Sat 12-05 | 🛠 Create the playground + project units 1–2 (create data streams, map data) | G |
+| 8 | Sat 12-05 | 🛠 Create the playground + project units 1–2 (create data streams, map data). **Parked 12-10: theory first, hands-on after all sections are learned** | G |
 | 9 | Sun 12-06 | **Data 360 with Zero Copy** | G |
 | 10 | Mon 12-07 | **Batch Transforms** + **Streaming Transforms** quick looks · **Boss Battle 1** (S, T, G) | G |
 | 11 | Tue 12-08 | **Customer 360 Data Model** | H |
